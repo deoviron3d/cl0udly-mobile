@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.Mo
 
@@ -92,7 +93,7 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
     Column {
         // the main way to open the steps: a full 48 dp row, brighter than a caption
         Row(
-            Modifier.heightIn(min = 48.dp).clip(Oc.round(10.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (open) "Hide steps" else "Show steps") { open = !open }.padding(vertical = 4.dp),
+            Modifier.heightIn(min = 48.dp).clip(Oc.round(10.dp)).tvFocusIndicator().clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (open) "Hide steps" else "Show steps") { open = !open }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedContent(richSummary(parts), label = "sum", modifier = Modifier.weight(1f, fill = false), transitionSpec = {
@@ -230,7 +231,7 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
     val label = stepLabel(p, live)
 
     Column(Modifier.fillMaxWidth().animateContentSize(tween(Mo.SMALL, easing = Mo.Out))) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().tvFocusIndicator().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = c.textDim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.width(4.dp))
             Ico(Ic.ChevronRight, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(rot))

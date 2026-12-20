@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
@@ -342,7 +343,7 @@ private fun DesktopChips(code: Boolean, dirName: String, onProject: () -> Unit, 
     @Composable fun chip(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, filled: Boolean, onClick: (() -> Unit)?) {
         Row(
             Modifier.clip(Oc.pill).then(if (filled) Modifier.background(c.surfaceHigh) else Modifier)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 12.dp, vertical = 7.dp),
+                .then(if (onClick != null) Modifier.tvFocusIndicator().clickable(onClick = onClick) else Modifier).padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(6.dp)); Txt(text, size = 13.sp, color = c.textDim, maxLines = 1)

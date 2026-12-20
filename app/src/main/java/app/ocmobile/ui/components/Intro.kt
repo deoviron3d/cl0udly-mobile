@@ -105,7 +105,7 @@ fun IntroHost() {
     val p = t.value
     Box(
         Modifier.fillMaxSize().graphicsLayer { alpha = if (classic) 1f else fade.value }
-            .clickable(remember { MutableInteractionSource() }, null) { show = false },
+            .tvFocusIndicator().clickable(remember { MutableInteractionSource() }, null) { show = false },
     ) {
         when (look) {
             "terminal" -> TerminalIntro(p)

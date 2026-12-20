@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -284,7 +285,7 @@ fun StorageOffer(nav: Nav) {
             Txt(
                 "Chats and projects stay.", Modifier.padding(top = 8.dp), size = 14.sp, color = c.textDim,
             )
-            Txt("Open storage", Modifier.padding(top = 10.dp).clickable { close(); nav.push(Route.Storage) }, size = 15.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium)
+            Txt("Open storage", Modifier.padding(top = 10.dp).tvFocusIndicator().clickable { close(); nav.push(Route.Storage) }, size = 15.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium)
         }
     }
 }

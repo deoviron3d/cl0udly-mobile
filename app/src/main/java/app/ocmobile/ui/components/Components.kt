@@ -363,7 +363,7 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val track by animateColorAsState(if (checked) c.toggleOn else c.surfaceHigh, tween(Mo.SMALL, easing = Mo.Out), label = "track")
     val x by animateDpAsState(if (checked) 22.dp else 2.dp, tween(Mo.SMALL, easing = Mo.Out), label = "thumb")
     // TalkBack reads it as a switch with its state
-    val toggle = Modifier.toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+    val toggle = Modifier.tvFocusIndicator().toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
     if (Oc.almost) {
         // cl0udly: an ink track with a paper knob when on, an outlined empty track when off
         val fill by animateColorAsState(if (checked) c.text else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "fill")
@@ -542,7 +542,7 @@ fun OcTextField(
                 keyboardType = if (password) KeyboardType.Password else keyboardType,
                 capitalization = if (!singleLine && !mono && !password && keyboardType == KeyboardType.Text) androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().tvFocusIndicator(),
         )
     }
 }
@@ -594,7 +594,7 @@ fun OcDialog(
         }
         Box(
             Modifier.fillMaxSize().background(c.scrim.copy(alpha = c.scrim.alpha * open.value))
-                .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { close(onDismiss) }
+                .tvSkipFocus().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { close(onDismiss) }
                 .systemBarsPadding().imePadding(),
             contentAlignment = Alignment.Center,
         ) {
@@ -602,7 +602,7 @@ fun OcDialog(
                 Modifier.padding(horizontal = 24.dp).widthIn(max = 440.dp).fillMaxWidth()
                     .graphicsLayer { alpha = open.value; val k = 0.94f + 0.06f * open.value; scaleX = k; scaleY = k }
                     .clip(Oc.round(28.dp)).background(c.surface)
-                    .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
+                    .tvSkipFocus().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
                     .padding(start = 24.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
             ) {
                 Txt(title, Modifier.padding(end = 12.dp), size = 20.sp, weight = FontWeight.Medium)
@@ -612,10 +612,10 @@ fun OcDialog(
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.minimumInteractiveComponentSize().clip(Oc.pill).clickable { close(onDismiss) }.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Box(Modifier.minimumInteractiveComponentSize().clip(Oc.pill).tvFocusIndicator().clickable { close(onDismiss) }.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Txt(if (onConfirm == null) "OK" else dismissText, size = 16.sp, color = c.textDim)
                     }
-                    if (onConfirm != null) Box(Modifier.minimumInteractiveComponentSize().clip(Oc.pill).clickable { close(onConfirm) }.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    if (onConfirm != null) Box(Modifier.minimumInteractiveComponentSize().clip(Oc.pill).tvFocusIndicator().clickable { close(onConfirm) }.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Txt(confirmText, size = 16.sp, color = if (danger) c.danger else c.link, weight = FontWeight.Medium)
                     }
                 }
@@ -665,7 +665,7 @@ fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (
                 Box(
                     Modifier.weight(1f).height(42.dp).clip(Oc.pill)
                         .semantics { this.selected = sel; role = androidx.compose.ui.semantics.Role.Tab }
-                        .clickable { onSelect(key) }.padding(horizontal = 6.dp),
+                        .tvFocusIndicator().clickable { onSelect(key) }.padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) { Txt(label, size = 14.sp, color = col, weight = if (sel) FontWeight.Medium else null, maxLines = 1) }
             }

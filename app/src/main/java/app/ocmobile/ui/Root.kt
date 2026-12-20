@@ -1,4 +1,5 @@
 package app.ocmobile.ui
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.animation.animateContentSize
 
@@ -145,7 +146,8 @@ fun OcRoot() {
     LaunchedEffect(app.ocmobile.data.MegaSearch.shake) {
         if (app.ocmobile.data.MegaSearch.shake > 0) listOf(-6f, 5f, -4f, 3f, 0f).forEach { shakeX.animateTo(it, androidx.compose.animation.core.tween(30)) }
     }
-    Box(Modifier.fillMaxSize().background(c.bg).then(Modifier.trackTouches()).graphicsLayer { translationX = shakeX.value * density }) {
+    // Keep essential controls inside the television's safe area (some sets crop the picture edges).
+    Box(Modifier.fillMaxSize().background(c.bg).then(if (app.ocmobile.BuildConfig.TV_MODE) Modifier.padding(horizontal = 32.dp, vertical = 18.dp) else Modifier).then(Modifier.trackTouches()).graphicsLayer { translationX = shakeX.value * density }) {
         if (rt is RuntimeState.NotInstalled || rt is RuntimeState.Installing || rt is RuntimeState.InstallFailed) SetupScreen(rt)
         else { Shell(rt); app.ocmobile.ui.components.UpdateHost(); app.ocmobile.ui.mega.MegaConsentHost(remember { app.ocmobile.ui.NavMemory.nav }) }
         // the welcome tour sits on top of the app and takes all touches: nothing underneath can be pressed
@@ -187,7 +189,7 @@ private fun ReplyBanner() {
             }
             Row(
                 Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp))
-                    .clickable { shown = null; app.ocmobile.ui.NavMemory.nav.openChat(id) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                    .tvFocusIndicator().clickable { shown = null; app.ocmobile.ui.NavMemory.nav.openChat(id) }.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(34.dp).clip(CircleShape).background(c.text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
@@ -675,7 +677,7 @@ private fun ServerBanner(rt: RuntimeState) {
             val cloud = Oc.look.id == "cloud" || Oc.almost
             Row(
                 Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
-                    .clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
+                    .tvFocusIndicator().clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
                         when {
                             !Graph.paths.localSupported -> Graph.chats.openRequest.value = "route:code"
                             // a silent server: its log and the background settings are on the Server screen
@@ -716,7 +718,7 @@ private fun UndoHost() {
             ) {
                 Txt(last?.text.orEmpty(), size = 15.sp, color = c.text)
                 Spacer(Modifier.width(14.dp))
-                Box(Modifier.clip(Oc.round(14.dp)).clickable { last?.undo?.invoke(); Graph.chats.undo.value = null }.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Box(Modifier.clip(Oc.round(14.dp)).tvFocusIndicator().clickable { last?.undo?.invoke(); Graph.chats.undo.value = null }.padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Txt("Undo", size = 15.sp, color = c.link, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             }

@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.Mo
 
@@ -66,7 +67,7 @@ fun EditionScreen(nav: Nav) {
                         Column(
                             Modifier.weight(1f).clip(Oc.round(20.dp)).background(c.surface)
                                 .border(if (on) 2.dp else 1.dp, if (on) c.link else c.border, Oc.round(20.dp))
-                                .clickable { Graph.prefs.edition = l.id }.padding(10.dp),
+                                .tvFocusIndicator().clickable { Graph.prefs.edition = l.id }.padding(10.dp),
                         ) {
                             LookPreview(Looks.of(l.id))
                             Spacer(Modifier.height(10.dp))
@@ -90,7 +91,7 @@ fun EditionScreen(nav: Nav) {
                         val on = (Graph.prefs.cloudStyle == "classic") == (id == "classic")
                         val bg by androidx.compose.animation.animateColorAsState(if (on) c.text else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "style")
                         Box(
-                            Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(50)).background(bg).clickable { Graph.prefs.cloudStyle = id },
+                            Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(50)).background(bg).tvFocusIndicator().clickable { Graph.prefs.cloudStyle = id },
                             contentAlignment = Alignment.Center,
                         ) { Txt(label, size = 15.sp, weight = FontWeight.Medium, color = if (on) c.bg else c.textDim) }
                     }

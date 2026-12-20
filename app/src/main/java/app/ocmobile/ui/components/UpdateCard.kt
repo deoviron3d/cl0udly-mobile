@@ -101,7 +101,7 @@ fun UpdateCard(version: String, lines: List<String>, offerDesign: Boolean, onDon
 
     BoxWithConstraints(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * enter.value * (if (cardShown) 1f else 1f - veil.value)))
-            .clickable(remember { MutableInteractionSource() }, null) {},
+            .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {},
         contentAlignment = Alignment.Center,
     ) {
         val maxR = kotlin.math.hypot(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())

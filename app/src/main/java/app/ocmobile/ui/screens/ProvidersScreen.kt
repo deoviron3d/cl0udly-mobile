@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.animation.core.tween
 import app.ocmobile.ui.theme.Mo
@@ -101,7 +102,7 @@ fun ProvidersScreen(nav: Nav) {
                         SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, onClick = { addTo = p.id to p.name.ifBlank { p.id } }, trailing = {
                             if (p.id == "opencode-go") Chip("Go", color = c.bg, bg = c.text)
                             // a quiet text button: the red is saved for the confirmation
-                            Txt("Disconnect", Modifier.clip(Oc.pill).clickable { disconnect = p.id }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
+                            Txt("Disconnect", Modifier.clip(Oc.pill).tvFocusIndicator().clickable { disconnect = p.id }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
                         })
                     }
                 }

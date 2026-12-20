@@ -183,7 +183,7 @@ private fun TeamCloud(m: Team.Member) {
     }
     Column(
         Modifier.graphicsLayer { translationY = -drop.value * 260.dp.toPx(); alpha = 1f - drop.value * 0.6f; val s = 1f + drop.value * 0.5f; scaleX = s; scaleY = s }
-            .clip(Oc.round(12.dp)).clickable { Graph.chats.toasts.tryEmit(m.name + ": " + m.role) }.padding(horizontal = 8.dp, vertical = 6.dp),
+            .clip(Oc.round(12.dp)).tvFocusIndicator().clickable { Graph.chats.toasts.tryEmit(m.name + ": " + m.role) }.padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         HelperGlyph("idle", 38.dp, slug)
@@ -203,7 +203,7 @@ private fun HelperCloud(sessionId: String, r: HelperRun, variant: Int) {
         Modifier.graphicsLayer { alpha = appear.value * (if (open) 0f else 1f); val s = 0.6f + 0.4f * appear.value; scaleX = s; scaleY = s }
             .onGloballyPositioned { bounds = it.boundsInRoot() }
             .clip(Oc.round(12.dp))
-            .clickable(onClickLabel = "Open ${Team.display(r.agent)}") { HelperView.sessionId = sessionId; HelperView.callId = r.callId; HelperView.from = bounds }
+            .tvFocusIndicator().clickable(onClickLabel = "Open ${Team.display(r.agent)}") { HelperView.sessionId = sessionId; HelperView.callId = r.callId; HelperView.from = bounds }
             .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -275,7 +275,7 @@ fun HelperHost() {
     // full size and never recomposed by the animation (with a long helper log that used to hang the app).
     BoxWithConstraints(
         Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = 0.35f * t.value) }
-            .clickable(remember { MutableInteractionSource() }, null) { close() },
+            .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) { close() },
     ) {
         val W = constraints.maxWidth; val H = constraints.maxHeight
         val fullW = maxWidth; val fullH = maxHeight
@@ -291,7 +291,7 @@ fun HelperHost() {
                 }
                 .graphicsLayer { shape = RoundedCornerShape(lerp(14f, 0f, t.value).dp.toPx()); clip = true }
                 .background(c.bg)
-                .clickable(remember { MutableInteractionSource() }, null) { },
+                .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) { },
         ) {
             Box(
                 Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).requiredSize(fullW, fullH)
@@ -341,7 +341,7 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
                     if (r.prompt.isNotBlank()) {
                         var full by remember { mutableStateOf(false) }
                         Spacer(Modifier.height(10.dp))
-                        Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(c.surface).clickable { full = !full }.padding(14.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(c.surface).tvFocusIndicator().clickable { full = !full }.padding(14.dp)) {
                             Txt(if (full || r.prompt.length <= 240) r.prompt else r.prompt.take(240) + "…", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                             if (r.prompt.length > 240) Txt(if (full) "Show less" else "Show the whole brief", size = 13.sp, color = c.link, modifier = Modifier.padding(top = 6.dp))
                         }

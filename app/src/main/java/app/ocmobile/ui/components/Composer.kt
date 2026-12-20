@@ -294,7 +294,7 @@ fun ComposerHost(
                             value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                             textStyle = TextStyle(color = c.text, fontSize = CLOUD_TEXT, fontFamily = Oc.body),
                             cursorBrush = SolidColor(c.text), maxLines = 6,
-                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
+                            modifier = Modifier.fillMaxWidth().tvFocusIndicator().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
                                 // a tap on a field that kept its focus with the keyboard down brings the keyboard back
                                 .pointerInput(Unit) {
                                     awaitEachGesture {
@@ -316,7 +316,7 @@ fun ComposerHost(
                 BasicTextField(
                     value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                     textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                    cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
+                    cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth().tvFocusIndicator(),
                 )
             }
             HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text)
@@ -343,7 +343,7 @@ fun ComposerHost(
                 value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
                 textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
                 cursorBrush = SolidColor(c.text), maxLines = 8,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tvFocusIndicator(),
             )
             }
         }
@@ -538,12 +538,12 @@ private fun AttachmentChip(a: Attachment, number: Int?, onOpen: () -> Unit, onEd
             }
         }
         Box(
-            Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)).clickable(onClick = onRemove),
+            Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)).tvFocusIndicator().clickable(onClick = onRemove),
             contentAlignment = Alignment.Center,
         ) { Ico(Ic.Close, tint = c.text, size = 14.dp) }
         // a pencil beside the cross: draw on the photo to show what you mean, or crop it, before it goes
         if (a.isImage) Box(
-            Modifier.align(Alignment.BottomEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)).clickable(onClick = onEdit),
+            Modifier.align(Alignment.BottomEnd).padding(4.dp).size(22.dp).clip(CircleShape).background(c.bg.copy(alpha = .85f)).tvFocusIndicator().clickable(onClick = onEdit),
             contentAlignment = Alignment.Center,
         ) { Ico(Ic.Edit, tint = c.text, size = 13.dp) }
         // the same number the agent is told
@@ -661,7 +661,7 @@ private fun AddSheet(
 private fun Tile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Column(
-        modifier.clip(Oc.round(24.dp)).background(c.surface).clickable(onClick = onClick).padding(vertical = 16.dp),
+        modifier.clip(Oc.round(24.dp)).background(c.surface).tvFocusIndicator().clickable(onClick = onClick).padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(52.dp).clip(CircleShape).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(icon, size = 26.dp) }

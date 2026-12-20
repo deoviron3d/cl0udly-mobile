@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.animation.core.tween
 
@@ -153,7 +154,7 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
 fun Avatar(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     val c = Oc.c
     val path = Graph.prefs.avatarPath
-    Box(Modifier.size(size).clip(CircleShape).background(c.surfaceHigh).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(CircleShape).background(c.surfaceHigh).tvFocusIndicator().clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         if (path.isNotBlank() && File(path).exists()) AsyncImage(File(path), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Txt(Graph.prefs.userName.take(1).uppercase().ifBlank { "?" }, size = (size.value * 0.42f).sp, color = c.text)
     }
@@ -192,7 +193,7 @@ private fun DrawerHeader(go: (Route) -> Unit) {
 @Composable
 private fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     val c = Oc.c
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = if (Graph.prefs.drawerCompact) 10.dp else 15.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().tvFocusIndicator().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = if (Graph.prefs.drawerCompact) 10.dp else 15.dp), verticalAlignment = Alignment.CenterVertically) {
         when (Oc.look.id) {
             "kimi", "cloud" -> { Ico(icon, tint = c.text, size = 23.dp); Spacer(Modifier.width(20.dp)); Txt(label, size = 18.sp) }
             else -> { Ico(icon, tint = c.textDim, size = 26.dp); Spacer(Modifier.width(20.dp)); Txt(label, size = 18.sp, color = c.textDim) }

@@ -60,7 +60,7 @@ fun PickerFrame(
                     Spacer(Modifier.width(4.dp))
                 }
                 Txt(title, Modifier.weight(1f), size = if (terminal) 15.sp else 16.sp, weight = FontWeight.Medium, color = if (terminal) c.text else c.text)
-                if (terminal) Txt(if (onBack != null) "esc back" else "esc", Modifier.clip(Oc.round(0.dp)).clickable { (onBack ?: onDismiss)() }.padding(horizontal = 12.dp, vertical = 10.dp), size = 13.sp, color = c.textDim)
+                if (terminal) Txt(if (onBack != null) "esc back" else "esc", Modifier.clip(Oc.round(0.dp)).tvFocusIndicator().clickable { (onBack ?: onDismiss)() }.padding(horizontal = 12.dp, vertical = 10.dp), size = 13.sp, color = c.textDim)
             }
             content()
         }
@@ -120,7 +120,7 @@ fun PickRow(
     Box(Modifier.longPressOver(onLongClick)) {
     when {
         Oc.terminal -> Row(
-            Modifier.fillMaxWidth().then(if (selected) Modifier.background(c.accent) else Modifier).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().then(if (selected) Modifier.background(c.accent) else Modifier).tvFocusIndicator().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val fg = if (selected) c.bg else c.text
@@ -137,7 +137,7 @@ fun PickRow(
         }
         Oc.desktop -> Row(
             Modifier.padding(horizontal = 6.dp).fillMaxWidth().clip(Oc.round(20.dp)).then(if (selected) Modifier.background(c.surfaceHigh) else Modifier)
-                .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 9.dp),
+                .tvFocusIndicator().clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) { Ico(icon, tint = c.textDim, size = 19.dp); Spacer(Modifier.width(12.dp)) }

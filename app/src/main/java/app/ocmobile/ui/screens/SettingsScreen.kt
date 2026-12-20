@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
@@ -109,7 +110,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Txt(if (hasGo) "OpenCode Go" else "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
             } else Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().riseIn(0).then(card)
-                    .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
+                    .tvFocusIndicator().clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // the photo opens Profile, where it can be changed
@@ -524,7 +525,7 @@ private fun CloudPaletteCards() {
                 Column(
                     Modifier.weight(1f).clip(Oc.round(18.dp))
                         .background(c.surface).border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, Oc.round(18.dp))
-                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { prefs.cloudPalette = palette.id })
+                        .tvFocusIndicator().selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { prefs.cloudPalette = palette.id })
                         .padding(8.dp),
                 ) {
                     Column(
@@ -638,7 +639,7 @@ private fun ColorModeCards() {
                 androidx.compose.foundation.layout.Box(
                     Modifier.fillMaxWidth().height(64.dp).clip(shape)
                         .border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, shape)
-                        .clickable { prefs.colorMode = k },
+                        .tvFocusIndicator().clickable { prefs.colorMode = k },
                 ) {
                     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                         val light = androidx.compose.ui.graphics.Color(0xFFF6F5F2); val dark = androidx.compose.ui.graphics.Color(0xFF1B1B1D)

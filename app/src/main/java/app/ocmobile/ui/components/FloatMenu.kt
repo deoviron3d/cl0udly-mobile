@@ -161,7 +161,7 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
                     val col = if (item.danger) c.danger else c.text
                     if (item.dividerAbove) Box(Modifier.padding(horizontal = 22.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
                     Row(
-                        Modifier.fillMaxWidth().clickable { close(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().tvFocusIndicator().clickable { close(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         item.icon?.let { Ico(it, tint = col, size = 22.dp); Spacer(Modifier.width(20.dp)) }
@@ -207,7 +207,7 @@ fun FloatSheet(
             Modifier.fillMaxSize().trackTouches()
                 // a light dim, so the screen stays readable around the card
                 .background(c.scrim.copy(alpha = c.scrim.alpha * 0.35f * open.value))
-                .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { close() }
+                .tvSkipFocus().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { close() }
                 .systemBarsPadding().imePadding(),
         ) {
             val dens = LocalDensity.current
@@ -247,7 +247,7 @@ fun FloatSheet(
                         transformOrigin = TransformOrigin((fx / w).coerceIn(0f, 1f), if (below) 0f else 1f)
                     }
                     .clip(shape).background(c.surface).border(1.dp, c.border, shape)
-                    .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
+                    .tvSkipFocus().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
             ) {
                 if (title != null) Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp)) {

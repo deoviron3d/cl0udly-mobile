@@ -81,7 +81,7 @@ fun PixelWordmark(modifier: Modifier = Modifier, animate: Boolean = true, eggs: 
     val green = c.ok
     val accent = c.accent
     val link = c.link
-    val tapMod = if (eggs) Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { poke() } else Modifier
+    val tapMod = if (eggs) Modifier.tvFocusIndicator().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { poke() } else Modifier
     Canvas(modifier.then(tapMod).fillMaxWidth().aspectRatio(COLS / ROWS.toFloat())) {
         val cell = size.width / COLS
         val e = enter.value

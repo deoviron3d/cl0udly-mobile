@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
@@ -157,7 +158,7 @@ fun AgentsScreen(nav: Nav) {
                         a.name.replaceFirstChar { it.uppercase() }, subtitle = a.description, icon = Ic.Bot,
                         trailing = {
                             if (Graph.prefs.agent == a.name) Chip("Active", color = c.link)
-                            Txt("Edit", Modifier.clip(Oc.pill).clickable { editing = a.name }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
+                            Txt("Edit", Modifier.clip(Oc.pill).tvFocusIndicator().clickable { editing = a.name }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
                         },
                         onClick = {
                             Graph.prefs.agent = a.name
@@ -174,7 +175,7 @@ fun AgentsScreen(nav: Nav) {
                 profiles.forEach { pr ->
                     SettingsRow(
                         pr.name, subtitle = listOf(Graph.catalog.model(pr.provider, pr.model)?.name ?: pr.model, pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), icon = Ic.Menu,
-                        trailing = { Txt("Delete", Modifier.clip(Oc.pill).clickable { app.ocmobile.data.Profiles.remove(pr.name); profiles = app.ocmobile.data.Profiles.all() }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim) },
+                        trailing = { Txt("Delete", Modifier.clip(Oc.pill).tvFocusIndicator().clickable { app.ocmobile.data.Profiles.remove(pr.name); profiles = app.ocmobile.data.Profiles.all() }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim) },
                         onClick = { app.ocmobile.data.Profiles.apply(pr); Graph.chats.toasts.tryEmit("Profile ${pr.name} is on") },
                     )
                 }

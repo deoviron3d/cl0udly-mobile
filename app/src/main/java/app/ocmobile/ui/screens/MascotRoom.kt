@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.Mo
 
@@ -362,7 +363,7 @@ private fun Pong() {
                 Txt(
                     label,
                     Modifier.clip(androidx.compose.foundation.shape.CircleShape).then(if (on) Modifier.background(c.text.copy(alpha = 0.1f)) else Modifier)
-                        .clickable { Graph.prefs.pongLevel = k; you = 0; him = 0; rally = 0 }.padding(horizontal = 10.dp, vertical = 6.dp),
+                        .tvFocusIndicator().clickable { Graph.prefs.pongLevel = k; you = 0; him = 0; rally = 0 }.padding(horizontal = 10.dp, vertical = 6.dp),
                     size = 13.sp, color = if (on) c.text else c.textDim, weight = if (on) FontWeight.Medium else null,
                 )
             }

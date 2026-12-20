@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.Mo
 
@@ -430,7 +431,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             // while the agent works you can go play with the mascot
                             if (busy && Oc.look.id == "cloud") Txt(
                                 "Play with cl0udly while you wait ›", size = 13.sp, color = c.textDim,
-                                modifier = Modifier.clip(Oc.round(8.dp)).clickable { nav.push(app.ocmobile.ui.Route.Mascot) }.padding(vertical = 4.dp),
+                                modifier = Modifier.clip(Oc.round(8.dp)).tvFocusIndicator().clickable { nav.push(app.ocmobile.ui.Route.Mascot) }.padding(vertical = 4.dp),
                             )
                             retries[id]?.let { RetryCard(it, nav, onStop = { scope.launch { runCatching { Graph.chats.stop(id) } } }) }
                             val stall = Graph.chats.stalled.collectAsState().value[id]
@@ -457,7 +458,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             ) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape)
-                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Scroll down") { stick = true; scope.launch { listState.animateScrollToItem(chat.messages.size) } },
+                        .tvFocusIndicator().clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Scroll down") { stick = true; scope.launch { listState.animateScrollToItem(chat.messages.size) } },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) {
@@ -807,7 +808,7 @@ private fun DiffSheet(id: String, directory: String?, onDismiss: () -> Unit) {
             items(list) { f ->
                 var open by remember { mutableStateOf(false) }
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    Row(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).tvFocusIndicator().clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(10.dp))
                         Txt(f.str("file") ?: "", size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
                         Txt("+${f.long("additions") ?: 0}", size = 14.sp, color = c.ok); Spacer(Modifier.width(8.dp))
@@ -978,7 +979,7 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                 if (rest.isNotEmpty()) {
                     val turn by androidx.compose.animation.core.animateFloatAsState(if (more) 90f else 0f, tween(Mo.SMALL, easing = Mo.Out), label = "more")
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { more = !more }.padding(horizontal = 12.dp, vertical = 11.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).tvFocusIndicator().clickable { more = !more }.padding(horizontal = 12.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Ico(Ic.More, tint = c.text, size = 19.dp)
@@ -1005,7 +1006,7 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
 private fun MenuRow(item: MenuItem, onDismiss: () -> Unit) {
     val col = if (item.danger) Oc.c.danger else Oc.c.text
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onDismiss(); item.act() }.padding(horizontal = 12.dp, vertical = 11.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).tvFocusIndicator().clickable { onDismiss(); item.act() }.padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(item.icon, tint = col, size = 19.dp)
