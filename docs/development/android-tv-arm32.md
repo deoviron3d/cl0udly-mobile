@@ -30,14 +30,14 @@ Run the probe's offline tests with `python3 -m unittest discover -s tools -p 'te
 
 The TV build now offers a separate **2.x** button in the classic app. This opens an
 experimental, text-only OpenCode 2.0.31 client with server connection, session
-listing/creation, text prompts, polling for responses and interruption. The
+listing/creation, text prompts, polling for responses, one-time permission decisions, basic string/multiselect question forms and interruption. A local-address shortcut connects to an already running server on the TV. The
 server must already be running and have a working provider configured. Authentication
 uses HTTP Basic with username `opencode` and the entered password or pairing token.
 Use HTTPS or a trusted network: HTTP exposes credentials and chat contents.
 
 Only the latest 100 sessions and 100 messages are shown. This client does not yet
-handle permissions, questions/forms, model selection, attachments, streaming,
-or all event and tool states. Runs requiring a permission or question can stall;
+answer other question/form types, select models, send attachments, stream events,
+or all event and tool states. Runs requiring unsupported questions can stall;
 use the server's supported client to respond. Its 2.0.31 protocol is not verified
 against later 2.x releases. This is a remote client, **not** an ARM32 server or an
 on-TV installation. No actual TV or OpenCode 2.x server test has been performed.

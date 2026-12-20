@@ -19,8 +19,11 @@ import app.ocmobile.api.v2MessageText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.contentOrNull
 
 // Experimental, separate from the 1.x UI. The server remains responsible for provider setup.
@@ -33,6 +36,8 @@ internal fun V2Tv(onExit: () -> Unit) {
     var session by remember { mutableStateOf<String?>(null) }
     var sessions by remember { mutableStateOf<List<JsonObject>>(emptyList()) }
     var messages by remember { mutableStateOf<List<JsonObject>>(emptyList()) }
+    var permissions by remember { mutableStateOf<List<JsonObject>>(emptyList()) }
+    var forms by remember { mutableStateOf<List<JsonObject>>(emptyList()) }
     var prompt by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Enter your OpenCode 2.0.31 server address.") }
     var busy by remember { mutableStateOf(false) }
@@ -49,7 +54,7 @@ internal fun V2Tv(onExit: () -> Unit) {
         val api = client ?: return@LaunchedEffect
         val id = session ?: return@LaunchedEffect
         while (true) {
-            try { messages = api.messages(id) } catch (e: CancellationException) { throw e } catch (e: Exception) { status = e.message ?: "Refresh failed" }
+            try { messages = api.messages(id); permissions = api.permissions(id); forms = api.forms(id) } catch (e: CancellationException) { throw e } catch (e: Exception) { status = e.message ?: "Refresh failed" }
             delay(3000)
         }
     }
@@ -62,6 +67,7 @@ internal fun V2Tv(onExit: () -> Unit) {
             OutlinedTextField(address, { address = it }, label = { Text("Server URL") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(password, { password = it }, label = { Text("Password or pairing token") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TvAction("Use TV local server", !busy) { address = "http://127.0.0.1:4096"; status = "Enter the local server password and select Connect. A server must already be running on this TV." }
                 TvAction("Connect", !busy) { action {
                     val api = OpenCodeV2Client(address, password)
                     val info = api.info()
@@ -90,11 +96,30 @@ internal fun V2Tv(onExit: () -> Unit) {
             val api = client!!
             val id = session!!
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvAction("Sessions", !busy) { session = null; messages = emptyList() }
+                TvAction("Sessions", !busy) { session = null; messages = emptyList(); permissions = emptyList(); forms = emptyList() }
                 TvAction("Stop generation", !busy) { action { api.interrupt(id); status = "Stop requested" } }
                 TvAction("Refresh", !busy) { action { messages = api.messages(id); status = "Messages refreshed" } }
             }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+                permissions.forEach { request ->
+                    val requestId = (request["id"] as? JsonPrimitive)?.contentOrNull
+                    val actionName = (request["action"] as? JsonPrimitive)?.contentOrNull ?: "Unknown action"
+                    val resources = (request["resources"] as? JsonArray)?.joinToString("\n") { (it as? JsonPrimitive)?.contentOrNull ?: it.toString() }.orEmpty()
+                    val message = (request["message"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                    Text("Permission requested: $actionName\n$resources\n$message", color = Color.Yellow)
+                    if (requestId != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TvAction("Allow once", !busy) { action { api.replyPermission(id, requestId, "once"); permissions = api.permissions(id); status = "Permission allowed once" } }
+                        TvAction("Reject", !busy) { action { api.replyPermission(id, requestId, "reject"); permissions = api.permissions(id); status = "Permission rejected" } }
+                    }
+                }
+                forms.forEach { form ->
+                    val formId = (form["id"] as? JsonPrimitive)?.contentOrNull
+                    if (formId != null) key(formId) {
+                        TvQuestion(form, !busy) { answer -> action {
+                            api.replyForm(id, formId, answer); forms = api.forms(id); status = "Answer sent"
+                        } }
+                    }
+                }
                 messages.mapNotNull(::v2MessageText).forEach { Text(it, color = Color.White, modifier = Modifier.padding(vertical = 6.dp)) }
             }
             OutlinedTextField(prompt, { prompt = it }, label = { Text("Message") }, modifier = Modifier.fillMaxWidth(), maxLines = 3)
@@ -108,6 +133,61 @@ internal fun V2Tv(onExit: () -> Unit) {
                 prompt = ""; status = "Sent"; messages = api.messages(id)
             } }
         }
+    }
+}
+
+@Composable
+private fun TvQuestion(form: JsonObject, enabled: Boolean, submit: (JsonObject) -> Unit) {
+    val title = (form["title"] as? JsonPrimitive)?.contentOrNull ?: "Question"
+    val fields = (form["fields"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+    val supported = fields.isNotEmpty() && fields.size == (form["fields"] as? JsonArray)?.size && fields.all {
+        val type = (it["type"] as? JsonPrimitive)?.contentOrNull
+        (type == "string" || type == "multiselect") && it["key"] is JsonPrimitive && it["when"] == null && it["hidden"] == null
+    }
+    val answers = remember { mutableStateMapOf<String, List<String>>() }
+    Text("Question: $title", color = Color.Yellow)
+    if (!supported) {
+        Text("This question type needs another 2.x client: ${form["fields"] ?: ""}", color = Color.Yellow)
+        return
+    }
+    fields.forEach { field ->
+        val fieldKey = (field["key"] as JsonPrimitive).content
+        val multiple = (field["type"] as JsonPrimitive).content == "multiselect"
+        val fieldTitle = (field["title"] as? JsonPrimitive)?.contentOrNull ?: fieldKey
+        val description = (field["description"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        val selected = answers[fieldKey].orEmpty()
+        Text("$fieldTitle\n$description", color = Color.White)
+        (field["options"] as? JsonArray)?.forEach { raw ->
+            val option = raw as? JsonObject
+            val value = (option?.get("value") as? JsonPrimitive)?.contentOrNull
+            val label = (option?.get("label") as? JsonPrimitive)?.contentOrNull
+            if (value != null) TvAction("${if (value in selected) "✓ " else ""}${label ?: value}", enabled) {
+                answers[fieldKey] = if (multiple) {
+                    if (value in selected) selected - value else selected + value
+                } else listOf(value)
+            }
+        }
+        if ((field["custom"] as? JsonPrimitive)?.contentOrNull == "true" || field["options"] == null) {
+            var custom by remember(fieldKey) { mutableStateOf("") }
+            OutlinedTextField(custom, { custom = it }, label = { Text("Custom answer") }, modifier = Modifier.fillMaxWidth(), enabled = enabled)
+            TvAction("Use custom answer", enabled && custom.isNotBlank()) {
+                answers[fieldKey] = if (multiple) (selected + custom).distinct() else listOf(custom)
+            }
+        }
+        if (selected.isNotEmpty()) Text("Selected: ${selected.joinToString(", ")}", color = Color.White)
+    }
+    TvAction("Submit answer", enabled) {
+        val result = buildJsonObject {
+            fields.forEach { field ->
+                val fieldKey = (field["key"] as JsonPrimitive).content
+                val selected = answers[fieldKey].orEmpty()
+                if (selected.isNotEmpty()) {
+                    if ((field["type"] as JsonPrimitive).content == "multiselect") put(fieldKey, JsonArray(selected.map { JsonPrimitive(it) }))
+                    else put(fieldKey, selected.first())
+                }
+            }
+        }
+        submit(result)
     }
 }
 
