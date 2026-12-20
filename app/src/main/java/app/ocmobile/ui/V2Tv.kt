@@ -1,5 +1,13 @@
 package app.ocmobile.ui
 
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import app.ocmobile.api.ApiException
+import app.ocmobile.runtime.TermuxLocalServer
+import java.io.IOException
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -41,6 +49,8 @@ internal fun V2Tv(onExit: () -> Unit) {
     var prompt by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Enter your OpenCode 2.0.31 server address.") }
     var busy by remember { mutableStateOf(false) }
+    var confirmLocalStart by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun action(block: suspend () -> Unit) {
         if (busy) return
@@ -50,6 +60,41 @@ internal fun V2Tv(onExit: () -> Unit) {
             finally { busy = false }
         }
     }
+    fun connectLocal() = action {
+        require(password.isNotBlank()) { "Enter the password configured in Termux first" }
+        val api = OpenCodeV2Client(TermuxLocalServer.URL, password)
+        val existing = try { api.info() } catch (e: ApiException) { throw e } catch (_: IOException) { null }
+        if (existing == null) {
+            ContextCompat.startForegroundService(context, TermuxLocalServer.startIntent())
+            status = "Starting the local Termux server…"
+        }
+        var info = existing
+        repeat(20) {
+            if (info == null) {
+                delay(1500)
+                info = try { api.info() } catch (e: ApiException) { throw e } catch (_: IOException) { null }
+            }
+        }
+        val ready = info ?: error("Local server did not start. Check Termux installation, external-app access, password and logs.")
+        require(ready.version.startsWith("2.")) { "The local server is not OpenCode 2.x" }
+        val page = api.sessions()
+        address = TermuxLocalServer.URL
+        client = api; sessions = page.data; status = "Connected to local server: ${ready.version}"
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) connectLocal() else status = "Termux command permission was denied."
+    }
+    if (confirmLocalStart) AlertDialog(
+        onDismissRequest = { confirmLocalStart = false },
+        title = { Text("Start on this TV with Termux?") },
+        text = { Text("Requires Termux and a compatible OpenCode 2.x server installed and configured separately. Termux must allow external apps. That setting permits other authorized apps to run commands in Termux too. The launch requires a password in Termux and binds to this TV only. Existing servers are not controlled by this app.") },
+        confirmButton = { TextButton(onClick = {
+            confirmLocalStart = false
+            if (ContextCompat.checkSelfPermission(context, TermuxLocalServer.PERMISSION) == PackageManager.PERMISSION_GRANTED) connectLocal()
+            else permissionLauncher.launch(TermuxLocalServer.PERMISSION)
+        }) { Text("Start local server") } },
+        dismissButton = { TextButton(onClick = { confirmLocalStart = false }) { Text("Cancel") } },
+    )
     LaunchedEffect(client, session) {
         val api = client ?: return@LaunchedEffect
         val id = session ?: return@LaunchedEffect
@@ -63,11 +108,11 @@ internal fun V2Tv(onExit: () -> Unit) {
         Text(status, color = Color(0xFFFFD98E))
         Spacer(Modifier.height(10.dp))
         if (client == null) {
-            Text("Requires a running 2.0.31 server. HTTP sends the password unencrypted; use a trusted network or HTTPS.", color = Color.White)
+            Text("Start locally with a separately configured Termux installation, or connect to a running 2.0.31 server. HTTP sends the password unencrypted; use a trusted network or HTTPS.", color = Color.White)
             OutlinedTextField(address, { address = it }, label = { Text("Server URL") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(password, { password = it }, label = { Text("Password or pairing token") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvAction("Use TV local server", !busy) { address = "http://127.0.0.1:4096"; status = "Enter the local server password and select Connect. A server must already be running on this TV." }
+                TvAction("Start on this TV", !busy && password.isNotBlank()) { confirmLocalStart = true }
                 TvAction("Connect", !busy) { action {
                     val api = OpenCodeV2Client(address, password)
                     val info = api.info()

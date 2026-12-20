@@ -2,7 +2,7 @@
 
 ## Current status
 
-**No local ARM32 server is implemented or verified.** The TV APK for `armeabi-v7a` is a remote client. Do not enable the existing local-runtime install path or replace a working rootfs with an experimental server.
+**An experimental Termux local-server launcher is implemented, but no ARM32 server is bundled, installed automatically, or verified on a TV.** The existing ARM64 runtime remains unchanged. The launcher requires a separately installed compatible Termux/OpenCode and does not replace the app rootfs.
 
 The reported TCL 50Q51K supports `armeabi-v7a` and `armeabi` and reports ARMv8-A in 32-bit mode. Android version and CPU hardware alone do not establish whether a given native binary can run or whether the TV's kernel permits an execution strategy. The pinned OpenCode 1.19.4 release provides Linux ARM64 and x64 binaries but no ARMv7 binary. The app's local runtime currently bundles ARM64-only PRoot and Ubuntu, and `RuntimePaths.localSupported` correctly disables it without ARM64 support.
 
@@ -39,5 +39,41 @@ Only the latest 100 sessions and 100 messages are shown. This client does not ye
 answer other question/form types, select models, send attachments, stream events,
 or all event and tool states. Runs requiring unsupported questions can stall;
 use the server's supported client to respond. Its 2.0.31 protocol is not verified
-against later 2.x releases. This is a remote client, **not** an ARM32 server or an
-on-TV installation. No actual TV or OpenCode 2.x server test has been performed.
+against later 2.x releases. The app can request startup of a separately installed Termux server on the TV, but does not contain or install that server. No actual TV or OpenCode 2.x server test has been performed.
+
+
+### Starting a local 2.x server through Termux (experimental)
+
+The **Start on this TV** button invokes the fixed Termux RUN_COMMAND service to
+run `opencode serve --hostname 127.0.0.1 --port 4096`, then checks `/api/info`
+with the entered password and loads sessions. It does not send credentials in the
+Android intent or claim startup succeeded before the API responds. The server
+runs in Termux, not in cl0udly, and may stop when Android terminates Termux.
+Other apps on the TV can reach loopback, so a password remains necessary.
+
+Prerequisites, performed by the user on the TV:
+
+1. Install and initialize the official GitHub/F-Droid Termux app compatible with
+   32-bit ARM. Do not mix APKs and plugins from different signing sources.
+2. Install a compatible ARMv7 OpenCode 2.x server and Node runtime inside Termux,
+   and configure an AI provider there. One *unofficial and unverified* candidate
+   is [opencode-armv7a 2.0.31](https://github.com/Lh29007/opencode-armv7a).
+   Its publisher reports no real ARM device or model response test. The app does
+   not download or execute its installer and this project does not endorse or
+   guarantee that package. Confirm `opencode --version` in Termux first.
+3. Set `OPENCODE_SERVER_PASSWORD` in Termux's login profile `~/.profile` and
+   restart Termux; the launcher refuses to start without it. Keep the password
+   private and use the same value in cl0udly. Configure provider credentials using
+   the server's supported mechanism. Neither secret should be pasted into logs.
+4. Set `allow-external-apps = true` in `~/.termux/termux.properties`, then restart
+   Termux. This is a **broad Termux security setting**: other apps granted Termux's
+   RUN_COMMAND permission can execute commands with Termux's access. Only enable
+   it if you accept that risk. Grant cl0udly's Termux permission when asked.
+5. Open the TV app's **2.x** screen, enter the configured server password,
+   select **Start on this TV**, and confirm. If startup fails, inspect Termux
+   notifications/logs and verify the password, profile, package and provider.
+
+`Start on this TV` does not install Termux, grant its external-app setting, stop a
+Termux-owned process, or establish that any unofficial ARMv7 build works. A
+successful connection is not a successful model response; device and provider
+validation remain necessary.
