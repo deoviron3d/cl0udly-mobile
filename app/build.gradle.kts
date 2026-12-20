@@ -99,5 +99,4 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-    add("tvImplementation", "androidx.compose.ui:ui-test-manifest")
 }

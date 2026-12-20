@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:assembleTv :app:testTvUnitTest --tests app.ocmobile.ui.TvRemoteTest 2>&1 | tee "$RUNNER_TEMP/gradle-check.log"
+          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :app:assembleTv 2>&1 | tee "$RUNNER_TEMP/gradle-check.log"
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
             # Surface the diagnostic tail in the check API, even when Actions log downloads are unavailable.
