@@ -34,9 +34,20 @@ jobs:
           fi
           exit "$result"
 
-      - name: Upload TV APK
+      - name: Upload 64-bit TV APK
         uses: actions/upload-artifact@v4
         with:
-          name: cl0udly-tv
+          name: cl0udly-tv-arm64
+          path: app/build/outputs/apk/tv/*.apk
+          if-no-files-found: error
+
+      # Some Android TVs have a 32-bit OS even when the processor is 64-bit.
+      # This build has no local proot and connects to an OpenCode server elsewhere.
+      - name: Build 32-bit TV APK
+        run: ./gradlew --no-daemon :app:assembleTv -Pabi=armeabi-v7a
+      - name: Upload 32-bit TV APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: cl0udly-tv-32bit-remote-only
           path: app/build/outputs/apk/tv/*.apk
           if-no-files-found: error
