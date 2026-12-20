@@ -5,6 +5,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import app.ocmobile.api.ApiException
 import app.ocmobile.runtime.TermuxLocalServer
 import java.io.IOException
@@ -50,6 +53,7 @@ internal fun V2Tv(onExit: () -> Unit) {
     var status by remember { mutableStateOf("Enter your OpenCode 2.0.31 server address.") }
     var busy by remember { mutableStateOf(false) }
     var confirmLocalStart by remember { mutableStateOf(false) }
+    var isLocal by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun action(block: suspend () -> Unit) {
@@ -79,7 +83,7 @@ internal fun V2Tv(onExit: () -> Unit) {
         require(ready.version.startsWith("2.")) { "The local server is not OpenCode 2.x" }
         val page = api.sessions()
         address = TermuxLocalServer.URL
-        client = api; sessions = page.data; status = "Connected to local server: ${ready.version}"
+        client = api; isLocal = true; sessions = page.data; status = "Connected to local server: ${ready.version}"
     }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) connectLocal() else status = "Termux command permission was denied."
@@ -95,6 +99,24 @@ internal fun V2Tv(onExit: () -> Unit) {
         }) { Text("Start local server") } },
         dismissButton = { TextButton(onClick = { confirmLocalStart = false }) { Text("Cancel") } },
     )
+    // Re-check when returning from Termux. Do not automatically start another server:
+    // Termux/Android may have stopped it, or a previous start may still be in progress.
+    DisposableEffect(context, client, isLocal) {
+        val owner = context as? LifecycleOwner
+        val api = client
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && isLocal && api != null) scope.launch {
+                try {
+                    val info = api.info()
+                    status = "Local server connected: ${info.version}"
+                } catch (e: CancellationException) { throw e } catch (_: Exception) {
+                    status = "Local server unavailable. Check Termux, then disconnect and start it again."
+                }
+            }
+        }
+        owner?.lifecycle?.addObserver(observer)
+        onDispose { owner?.lifecycle?.removeObserver(observer) }
+    }
     LaunchedEffect(client, session) {
         val api = client ?: return@LaunchedEffect
         val id = session ?: return@LaunchedEffect
@@ -106,7 +128,17 @@ internal fun V2Tv(onExit: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFF10141E)).padding(horizontal = 40.dp, vertical = 24.dp)) {
         Text("OpenCode 2.x · TV (experimental)", color = Color.White, style = MaterialTheme.typography.headlineSmall)
         Text(status, color = Color(0xFFFFD98E))
-        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TvAction("Open Termux", !busy) {
+                val intent = context.packageManager.getLaunchIntentForPackage("com.termux")
+                if (intent == null) status = "Termux is not installed or cannot be opened."
+                else try {
+                    context.startActivity(intent)
+                } catch (_: Exception) { status = "Could not open Termux on this TV." }
+            }
+            Text("Use Home or Recents to return. Termux runs the server in the background.", color = Color.White, modifier = Modifier.padding(top = 16.dp))
+        }
+        Spacer(Modifier.height(6.dp))
         if (client == null) {
             Text("Start locally with a separately configured Termux installation, or connect to a running 2.0.31 server. HTTP sends the password unencrypted; use a trusted network or HTTPS.", color = Color.White)
             OutlinedTextField(address, { address = it }, label = { Text("Server URL") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -118,7 +150,7 @@ internal fun V2Tv(onExit: () -> Unit) {
                     val info = api.info()
                     require(info.version.startsWith("2.")) { "This screen requires an OpenCode 2.x server" }
                     val page = api.sessions()
-                    client = api; sessions = page.data; status = "Connected: ${info.version}. Showing the newest 100 sessions."
+                    client = api; isLocal = false; sessions = page.data; status = "Connected: ${info.version}. Showing the newest 100 sessions."
                 } }
                 TvAction("Classic app", true, onExit)
             }
@@ -127,7 +159,7 @@ internal fun V2Tv(onExit: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TvAction("New session", !busy) { action { session = api.create(); messages = emptyList(); status = "Session created" } }
                 TvAction("Refresh", !busy) { action { sessions = api.sessions().data; status = "Sessions refreshed" } }
-                TvAction("Disconnect", !busy) { client = null; password = ""; sessions = emptyList() }
+                TvAction("Disconnect", !busy) { client = null; isLocal = false; password = ""; sessions = emptyList() }
                 TvAction("Classic app", true, onExit)
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {

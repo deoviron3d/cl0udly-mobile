@@ -77,3 +77,16 @@ Prerequisites, performed by the user on the TV:
 Termux-owned process, or establish that any unofficial ARMv7 build works. A
 successful connection is not a successful model response; device and provider
 validation remain necessary.
+
+
+### Using Termux and cl0udly together
+
+OpenCode runs as a background Termux command; cl0udly connects to it over the
+TV's loopback address. They do not need split screen. The **Open Termux** button
+switches to Termux for setup or troubleshooting. Use the TV's Home/Recents
+controls to return to cl0udly. On return, cl0udly checks whether the local server
+still responds; it does not silently launch a second copy. If Android stops
+Termux, disconnect in cl0udly and use **Start on this TV** again. Do not force
+stop Termux while using the server. Android can still kill background processes,
+especially under memory or battery restrictions; continuous operation is not
+guaranteed. The TV app and Termux still require the separate setup above.
