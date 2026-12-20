@@ -82,13 +82,53 @@ object Attachments {
     }
 
     fun toFilePart(ctx: Context, a: Attachment): JsonObject {
-        var bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { it.readBytes() }
+        val resolver = ctx.contentResolver
+        fun open() = resolver.openInputStream(a.uri) ?: throw java.io.IOException("Could not read the attachment")
+        val size = runCatching { resolver.openAssetFileDescriptor(a.uri, "r")?.use { it.length } }.getOrNull() ?: -1L
         var mime = a.mime
         var name = a.name
-        if (a.isImage && mime != "image/gif" && (bytes.size > RECOMPRESS_ABOVE || largeEdge(bytes) > MAX_EDGE)) {
-            bytes = recompress(bytes)
-            mime = "image/jpeg"
-            name = name.substringBeforeLast('.') + ".jpg"
+        val bytes: ByteArray
+        if (a.isImage && mime != "image/gif") {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            open().use { BitmapFactory.decodeStream(it, null, bounds) }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw java.io.IOException("Could not decode the image")
+            if (size < 0 || size > RECOMPRESS_ABOVE || maxOf(bounds.outWidth, bounds.outHeight) > MAX_EDGE) {
+                val options = BitmapFactory.Options().apply { inSampleSize = imageSampleSize(bounds.outWidth, bounds.outHeight, MAX_EDGE) }
+                val original = open().use { BitmapFactory.decodeStream(it, null, options) }
+                    ?: throw java.io.IOException("Could not decode the image")
+                var bitmap = original
+                try {
+                    val scale = MAX_EDGE.toFloat() / maxOf(bitmap.width, bitmap.height)
+                    val matrix = Matrix()
+                    if (scale < 1f) matrix.postScale(scale, scale)
+                    val rotation = runCatching {
+                        open().use { input ->
+                            when (ExifInterface(input).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
+                                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                                else -> 0f
+                            }
+                        }
+                    }.getOrDefault(0f)
+                    if (rotation != 0f) matrix.postRotate(rotation)
+                    if (!matrix.isIdentity) bitmap = Bitmap.createBitmap(original, 0, 0, original.width, original.height, matrix, true)
+                    val out = ByteArrayOutputStream()
+                    if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 86, out)) throw java.io.IOException("Could not encode the image")
+                    bytes = out.toByteArray()
+                } finally {
+                    if (bitmap !== original) bitmap.recycle()
+                    original.recycle()
+                }
+                mime = "image/jpeg"
+                name = name.substringBeforeLast('.', name) + ".jpg"
+            } else {
+                bytes = open().use { readAttachmentBounded(it, INLINE_MAX.toInt()) }
+            }
+        } else {
+            // GIFs cannot be resized without losing animation; PDFs and GIFs must be bounded
+            // even when a content provider reports an unknown or incorrect size.
+            bytes = open().use { readAttachmentBounded(it, INLINE_MAX.toInt()) }
         }
         val url = "data:$mime;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
         return buildJsonObject {
@@ -97,35 +137,5 @@ object Attachments {
             put("filename", name)
             put("url", url)
         }
-    }
-
-    private fun largeEdge(b: ByteArray): Int {
-        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(b, 0, b.size, o)
-        return maxOf(o.outWidth, o.outHeight)
-    }
-
-    private fun recompress(b: ByteArray): ByteArray {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(b, 0, b.size, bounds)
-        var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_EDGE * 2) sample *= 2
-        var bmp = BitmapFactory.decodeByteArray(b, 0, b.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return b
-        val scale = MAX_EDGE.toFloat() / maxOf(bmp.width, bmp.height)
-        val m = Matrix()
-        if (scale < 1f) m.postScale(scale, scale)
-        val rotation = runCatching {
-            when (ExifInterface(b.inputStream()).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
-                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                else -> 0f
-            }
-        }.getOrDefault(0f)
-        if (rotation != 0f) m.postRotate(rotation)
-        if (!m.isIdentity) bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
-        val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.JPEG, 86, out)
-        return out.toByteArray()
     }
 }

@@ -16,9 +16,11 @@ import java.io.File
  * Files are copied right away: access to someone else's content:// doesn't last long.
  */
 object ShareInbox {
-    class Shared(val text: String, val uris: List<Uri>)
+    class Shared(val text: String, val uris: List<Uri>, val failed: Boolean = false)
 
     val pending = MutableStateFlow<Shared?>(null)
+    private const val MAX_FILE_BYTES = 256L * 1024 * 1024
+    private const val MAX_SHARE_BYTES = 512L * 1024 * 1024
 
     fun take(ctx: Context, i: Intent) {
         val text = listOfNotNull(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT))
@@ -33,15 +35,29 @@ object ShareInbox {
             val dir = File(app.cacheDir, "camera/shared").apply { mkdirs() }
             // another app could "share" file:// paths or our own provider's addresses to make us copy our private
             // files (API keys) into a message: only other apps' content:// files are taken
-            val local = streams.filter { it.scheme == "content" && it.authority != app.packageName + ".files" }.take(10).mapNotNull { u ->
-                runCatching {
-                    val name = Attachments.describe(app, u).name.replace('/', '_')
-                    val f = File(dir, "${System.currentTimeMillis()}-$name")
-                    ctx.contentResolver.openInputStream(u)!!.use { inp -> f.outputStream().use { inp.copyTo(it) } }
-                    FileProvider.getUriForFile(app, app.packageName + ".files", f)
-                }.getOrNull()
+            var remaining = MAX_SHARE_BYTES
+            var failed = false
+            val candidates = streams.filter { it.scheme == "content" && it.authority != app.packageName + ".files" }
+            if (candidates.size != streams.size || candidates.size > 10) failed = true
+            val local = candidates.take(10).mapNotNull { u ->
+                var file: File? = null
+                try {
+                    val name = sharedFileName(Attachments.describe(app, u).name)
+                    // A unique directory avoids overwriting a file from another share with the same name.
+                    val shareDir = java.nio.file.Files.createTempDirectory(dir.toPath(), "share-").toFile()
+                    val f = File(shareDir, name).also { file = it }
+                    val input = app.contentResolver.openInputStream(u) ?: throw java.io.IOException("Could not read shared file") // i18n-ignore
+                    val size = input.use { inp -> f.outputStream().use { out -> copySharedFile(inp, out, minOf(MAX_FILE_BYTES, remaining)) } }
+                    val uri = FileProvider.getUriForFile(app, app.packageName + ".files", f)
+                    remaining -= size
+                    uri
+                } catch (e: Exception) {
+                    file?.let { it.delete(); it.parentFile?.delete() }
+                    failed = true
+                    null
+                }
             }
-            if (text.isNotBlank() || local.isNotEmpty()) pending.value = Shared(text, local)
+            if (text.isNotBlank() || local.isNotEmpty() || failed) pending.value = Shared(text, local, failed)
         }
     }
 }

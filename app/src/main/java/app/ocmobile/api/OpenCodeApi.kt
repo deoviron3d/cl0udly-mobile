@@ -154,6 +154,14 @@ class OpenCodeApi(private val prefs: Prefs) {
         call("PATCH", "/session/$id", dir(directory), buildJsonObject { put("title", title) })
     }
 
+    /** Publishing is explicit; the caller must warn the user before invoking this. */
+    suspend fun shareSession(id: String, directory: String?): Session =
+        OcJson.decodeFromJsonElement(Session.serializer(), call("POST", "/session/$id/share", dir(directory))!!)
+
+    suspend fun unshareSession(id: String, directory: String?) {
+        call("DELETE", "/session/$id/share", dir(directory))
+    }
+
     suspend fun archiveSession(id: String, directory: String?) {
         call("PATCH", "/session/$id", dir(directory), buildJsonObject { putJsonObject("time") { put("archived", System.currentTimeMillis()) } })
     }
@@ -217,6 +225,43 @@ class OpenCodeApi(private val prefs: Prefs) {
             put("parts", parts)
         }
         call("POST", "/session/$id/prompt_async", dir(directory), body)
+    }
+
+    /** OpenCode expands and runs a command on the server, including its agent and model overrides.
+     * Unlike prompt_async this endpoint returns only when the turn finishes. */
+    private val commandHttp by lazy { http.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).callTimeout(0, TimeUnit.MILLISECONDS).build() }
+
+    suspend fun command(id: String, directory: String?, name: String, arguments: String, provider: String, model: String, agent: String, variant: String) {
+        val body = buildJsonObject {
+            put("command", name)
+            put("arguments", arguments)
+            if (provider.isNotBlank() && model.isNotBlank()) put("model", "$provider/$model")
+            if (agent.isNotBlank()) put("agent", agent)
+            if (variant.isNotBlank()) put("variant", variant)
+        }
+        val req = request("/session/$id/command", dir(directory)).post(
+            OcJson.encodeToString(JsonElement.serializer(), body).toRequestBody(jsonType)
+        ).build()
+        commandHttp.newCall(req).await().use { r ->
+            if (!r.isSuccessful) throw ApiException(r.code, errorText(withContext(Dispatchers.IO) { r.body.string() }, r.code))
+        }
+    }
+
+    /** A user-invoked shell command, recorded by OpenCode in the session. */
+    suspend fun shell(id: String, directory: String?, command: String, provider: String, model: String, agent: String) {
+        val body = buildJsonObject {
+            put("command", command)
+            put("agent", agent.ifBlank { "build" })
+            if (provider.isNotBlank() && model.isNotBlank()) {
+                putJsonObject("model") { put("providerID", provider); put("modelID", model) }
+            }
+        }
+        val req = request("/session/$id/shell", dir(directory)).post(
+            OcJson.encodeToString(JsonElement.serializer(), body).toRequestBody(jsonType)
+        ).build()
+        commandHttp.newCall(req).await().use { r ->
+            if (!r.isSuccessful) throw ApiException(r.code, errorText(withContext(Dispatchers.IO) { r.body.string() }, r.code))
+        }
     }
 
     // ---------- permissions and questions ----------

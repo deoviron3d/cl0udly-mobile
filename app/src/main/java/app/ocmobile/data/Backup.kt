@@ -61,11 +61,22 @@ object Backup {
     /** The server is stopped while archiving: the chat database is SQLite and can't be copied live. */
     private suspend fun <T> withServerStopped(block: suspend () -> T): T {
         val rt = Graph.runtime
+        val wasRunning = !rt.userStopped && (rt.serverAlive || rt.state.value is app.ocmobile.runtime.RuntimeState.Starting || rt.state.value is app.ocmobile.runtime.RuntimeState.Running)
         rt.stopServer()
-        // the old server loop must finish completely, otherwise it writes "stopped" over the new start
-        kotlinx.coroutines.withTimeoutOrNull(20_000) { while (rt.serverAlive) delay(200) }
-        delay(800)
-        try { return block() } finally { rt.startServer() }
+        try {
+            // Never read or overwrite the SQLite database while its server is still alive.
+            val stopped = kotlinx.coroutines.withTimeoutOrNull(20_000) { while (rt.serverAlive) delay(200); true } ?: false
+            check(stopped) { "Could not stop the server for backup" }
+            delay(800)
+            return block()
+        } finally {
+            if (wasRunning) withContext(kotlinx.coroutines.NonCancellable) {
+                // Cancellation may have arrived during shutdown. Wait for the old loop to exit
+                // before restarting it, otherwise it can overwrite the new server's state.
+                val stopped = kotlinx.coroutines.withTimeoutOrNull(20_000) { while (rt.serverAlive) delay(200); true } ?: false
+                if (stopped) { delay(800); rt.startServer() }
+            }
+        }
     }
 
     private var exportJob: kotlinx.coroutines.Job? = null
@@ -94,23 +105,35 @@ object Backup {
                 val v = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, name); put(MediaStore.Downloads.MIME_TYPE, "application/gzip")
                     put(MediaStore.Downloads.RELATIVE_PATH, "Download/OpenCode")
+                    put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: error("Android refused to create the file")
-                ctx.contentResolver.openOutputStream(uri)!!.use { o -> out.inputStream().use { it.copyTo(o) } }
+                try {
+                    val stream = ctx.contentResolver.openOutputStream(uri) ?: error("Android refused to create the file")
+                    stream.use { o -> out.inputStream().use { copyBackup(it, o) } }
+                    val published = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+                    check(ctx.contentResolver.update(uri, published, null, null) > 0) { "Could not save the backup" }
+                } catch (e: Throwable) {
+                    runCatching { ctx.contentResolver.delete(uri, null, null) }
+                    throw e
+                }
             } else {
                 @Suppress("DEPRECATION")
                 val dir = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "OpenCode").apply { mkdirs() }
-                out.copyTo(File(dir, name), overwrite = true)
+                val file = File(dir, name)
+                check(file.createNewFile()) { "A backup with this name already exists" }
+                try { file.outputStream().use { o -> out.inputStream().use { copyBackup(it, o) } } }
+                catch (e: Throwable) { file.delete(); throw e }
             }
-            out.delete()
-            Graph.paths.host(PREFS_FILE).delete()
             state.value = State.Saved("Downloads/OpenCode/$name", size) // i18n-ignore
         } catch (e: kotlinx.coroutines.CancellationException) {
-            runCatching { Graph.paths.host(TMP).delete(); Graph.paths.host(PREFS_FILE).delete() }
             state.value = State.Idle
         } catch (e: Exception) {
             state.value = State.Failed(e.message ?: "Backup failed")
-        } finally { exportJob = null }
+        } finally {
+            runCatching { Graph.paths.host(TMP).delete(); Graph.paths.host(PREFS_FILE).delete() }
+            exportJob = null
+        }
     }
 
     /** Restore: needs Ubuntu installed. Afterwards the app restarts to pick up the settings. */
@@ -119,7 +142,7 @@ object Backup {
             require(Graph.paths.rootfsReady) { "Set up the environment first, then restore." }
             state.value = State.Working("Copying the backup")
             val tmp = Graph.paths.host(TMP).apply { parentFile?.mkdirs() }
-            ctx.contentResolver.openInputStream(uri)?.use { i -> tmp.outputStream().use { i.copyTo(it) } } ?: error("Could not read the file")
+            ctx.contentResolver.openInputStream(uri)?.use { i -> tmp.outputStream().use { copyBackup(i, it) } } ?: error("Could not read the file")
             state.value = State.Working("Stopping the server")
             withServerStopped {
                 state.value = State.Working("Unpacking")
@@ -135,8 +158,13 @@ object Backup {
             state.value = State.Restored
             delay(900)
             restart(ctx)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            state.value = State.Idle
+            throw e
         } catch (e: Exception) {
             state.value = State.Failed(e.message ?: "Restore failed")
+        } finally {
+            runCatching { Graph.paths.host(TMP).delete() }
         }
     }
 

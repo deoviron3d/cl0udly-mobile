@@ -187,9 +187,18 @@ object PhoneBridge {
         val root = Graph.paths.host("/").canonicalFile
         var f = Graph.paths.host(guest).canonicalFile
         if (!f.path.startsWith(root.path + File.separator)) return respond(out, 404, "text/plain", ByteArray(0))
-        if (f.isDirectory) f = File(f, "index.html")
-        if (!f.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
-        respond(out, 200, mime[f.extension.lowercase()] ?: "application/octet-stream", f.readBytes())
+        if (f.isDirectory) f = File(f, "index.html").canonicalFile
+        // Recheck the resolved file, including a directory index: a symlink can otherwise
+        // point into a hidden configuration directory or outside the rootfs.
+        if (!isPreviewPathAllowed(root, f) || !f.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
+        // Files can be videos or other large artifacts; never buffer the entire file in RAM.
+        f.inputStream().use { input ->
+            val length = input.channel.size()
+            val type = mime[f.extension.lowercase()] ?: "application/octet-stream"
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: $length\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+            copyPreview(input, out, length)
+            out.flush()
+        }
     }
 
     // ---------- MCP ----------

@@ -54,8 +54,27 @@ object Sync {
     fun start(ctx: Context) {
         runCatching {
             ctx.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+                // Capabilities may change many times on the same Wi-Fi connection. Handle state
+                // on the app scope so we only schedule one sync per transition.
+                private var wifi: Network? = null
+                private var pending: kotlinx.coroutines.Job? = null
                 override fun onCapabilitiesChanged(n: Network, caps: NetworkCapabilities) {
-                    if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) Graph.scope.launch { delay(8_000); syncAll() }
+                    val isWifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                    Graph.scope.launch {
+                        if (isWifi && wifi != n) {
+                            wifi = n
+                            pending?.cancel()
+                            pending = Graph.scope.launch { delay(8_000); syncAll() }
+                        } else if (!isWifi && wifi == n) {
+                            wifi = null
+                            pending?.cancel()
+                        }
+                    }
+                }
+                override fun onLost(n: Network) {
+                    Graph.scope.launch {
+                        if (wifi == n) { wifi = null; pending?.cancel() }
+                    }
                 }
             })
         }
@@ -94,20 +113,27 @@ object Sync {
         val there = d.url.trimEnd('/') to d.password
         val ledger = Ledger(d.id)
         val busyHere = Graph.chats.statuses.value.filterValues { it != "idle" }.keys
-        val busyThere = runCatching { JsonObjectOf(get("${there.first}/session/status", there.second)).keys }.getOrDefault(emptySet())
+        // If status cannot be read, fail this pass instead of importing into an active session.
+        val busyThere = JsonObjectOf(get("${there.first}/session/status", there.second)).keys
+        val busy = busyHere + busyThere
+        // Capture both lists before moving anything. A new or changed chat that appears while
+        // syncing must not be marked as already transferred without ever being exported.
+        val localSnapshot = chats(here, CHAT_DIR)
+        val remoteSnapshot = chats(there, theirChats)
         var moved = 0
 
-        for ((id, upd) in chats(here, CHAT_DIR)) if (id !in busyHere && ledger["l:$id"] != upd) {
+        for ((id, _) in syncCandidates(localSnapshot, busy) { ledger["l:$it"] }) {
             post("$url/sync/import", d.password, export(here, CHAT_DIR, id).toString().toRequestBody(JSON))
             moved++
         }
-        for ((id, upd) in chats(there, theirChats)) if (id !in busyThere && ledger["r:$id"] != upd) {
+        for ((id, _) in syncCandidates(remoteSnapshot, busy) { ledger["r:$it"] }) {
             importHere(export(there, theirChats, id))
             moved++
         }
-        // what both sides look like now is the starting point for next time
-        chats(here, CHAT_DIR).forEach { (id, u) -> ledger["l:$id"] = u }
-        chats(there, theirChats).forEach { (id, u) -> ledger["r:$id"] = u }
+        // Commit only the versions actually observed before the transfers and never advance
+        // a busy session. A chat changed during the pass gets retried next time.
+        recordableSyncVersions(localSnapshot, busy).forEach { (id, u) -> ledger["l:$id"] = u }
+        recordableSyncVersions(remoteSnapshot, busy).forEach { (id, u) -> ledger["r:$id"] = u }
         ledger.save()
 
         syncMemory(url, d.password)
@@ -138,8 +164,9 @@ object Sync {
         val moved = JsonObject(o + ("info" to JsonObject(info + mapOf("directory" to JsonPrimitive(CHAT_DIR), "path" to JsonPrimitive(CHAT_DIR.trimStart('/'))))))
         val f = Graph.paths.host("/root/.sync/in.json").apply { parentFile?.mkdirs(); writeText(moved.toString()) }
         val out = StringBuilder()
-        val code = Graph.runtime.runGuest(listOf(RuntimeController.OC_BIN, "import", "/root/.sync/in.json"), cwd = CHAT_DIR, timeoutSec = 120) { out.appendLine(it) }
-        f.delete()
+        val code = try {
+            Graph.runtime.runGuest(listOf(RuntimeController.OC_BIN, "import", "/root/.sync/in.json"), cwd = CHAT_DIR, timeoutSec = 120) { out.appendLine(it) }
+        } finally { f.delete() }
         if (code != 0) error("import: ${out.toString().trim().takeLast(300)}")
     }
 
@@ -150,10 +177,11 @@ object Sync {
         http.newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("memory: HTTP ${r.code}") // i18n-ignore
             val tmp = File(Graph.paths.downloads, "sync-memory").apply { deleteRecursively(); mkdirs() }
-            MemoryIO.unzip(r.body.byteStream(), tmp)
-            // a computer that merges against the last sync sends the result to take as is (removals included)
-            if (r.header("X-Memory-Exact") == "1") MemoryIO.replaceWith(tmp, Memory.dir()) else MemoryIO.import(tmp, Memory.dir()) // i18n-ignore
-            tmp.deleteRecursively()
+            try {
+                MemoryIO.unzip(r.body.byteStream(), tmp)
+                // a computer that merges against the last sync sends the result to take as is (removals included)
+                if (r.header("X-Memory-Exact") == "1") MemoryIO.replaceWith(tmp, Memory.dir()) else MemoryIO.import(tmp, Memory.dir()) // i18n-ignore
+            } finally { tmp.deleteRecursively() }
         }
         Memory.sync()
     }

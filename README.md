@@ -68,9 +68,15 @@ The project's site: [almost-apps.vercel.app/en/download/cl0udly](https://almost-
 
 **A team of agents.** Helpers with their own name, role and model work in parallel as OpenCode subagents, and the chat shows what each one is doing. Or let the main agent decide how many it needs.
 
+**Run a shell command.** In a chat, open its menu and choose Run shell command. OpenCode runs it in the session’s working directory and records the output in the conversation. This is a single-command action, not an interactive terminal.
+
 **Review what changed.** Every command, diff and thought is one tap away, command output shows while it runs, and after a task you keep or undo each edited file.
 
-**Skills and commands.** Type `/` to pick a skill. Skills are ordinary `SKILL.md` folders, so the ones from Claude or ChatGPT import as they are, and the agent can write new ones.
+**Skills and commands.** Type `/` to pick a skill or command. Known commands without attachments run through OpenCode’s command API, so server-side argument expansion and command-specific agent and model settings apply. Skills still use the skill tool. Commands with attachments and incognito messages use the existing prompt path. Native commands use OpenCode’s command context rather than cl0udly’s per-message system instructions. Skills are ordinary `SKILL.md` folders, so the ones from Claude or ChatGPT import as they are, and the agent can write new ones.
+
+**Share files into a chat.** Android's share sheet can bring text and up to 10 files into a new chat. Each file may be up to 256 MiB, with a 512 MiB combined limit; files that cannot be imported are reported without discarding the other items.
+
+**Share a conversation.** From a chat’s menu, choose Share conversation to create a link or stop sharing an existing one. Creating a link publishes the conversation through the OpenCode server’s sharing service; anyone with the link may be able to read it. The server must support and permit sharing.
 
 **GitHub.** Sign in once with a device code. The agent can clone, commit, push and open pull requests as you, with your name and noreply email and no AI attribution.
 

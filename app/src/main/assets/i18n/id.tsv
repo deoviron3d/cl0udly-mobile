@@ -2220,3 +2220,47 @@ One quiet shape that listens, thinks and talks	Satu bentuk tenang yang mendengar
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Menyimpan beberapa file, menu yang tembus pandang ke chat, layar berkedip setelah kembali, potong foto, file besar
 Nothing here can go without losing what you'd miss.	Tidak ada yang bisa dihapus di sini tanpa kehilangan yang Anda perlukan.
 Cleared	Dibersihkan
+Command failed	Perintah gagal
+Share conversation	Bagikan percakapan
+Could not check sharing	Tidak dapat memeriksa pembagian
+Share conversation?	Bagikan percakapan?
+Manage shared conversation	Kelola percakapan yang dibagikan
+Create link	Buat tautan
+Stop sharing	Hentikan pembagian
+The server did not return a sharing link	Server tidak mengembalikan tautan pembagian
+OpenCode conversation	Percakapan OpenCode
+Sharing link copied	Tautan disalin
+Could not share conversation	Tidak dapat membagikan percakapan
+Sharing stopped	Pembagian dihentikan
+Could not stop sharing	Tidak dapat menghentikan pembagian
+This publishes the conversation through the OpenCode server's sharing service. Anyone with the link may be able to read it. Only share if it contains no private information.	Percakapan ini akan diterbitkan melalui layanan berbagi server OpenCode. Siapa pun yang memiliki tautan mungkin dapat membacanya. Bagikan hanya jika tidak ada informasi pribadi.
+Anyone with this link may be able to read the conversation. Stop sharing to revoke the link.	Siapa pun yang memiliki tautan ini mungkin dapat membaca percakapan. Hentikan pembagian untuk mencabut tautan.
+Copy link	Salin tautan
+Attachment is too large to send inline	Lampiran terlalu besar untuk dikirim dalam pesan
+Could not encode the image	Tidak dapat menyandikan gambar
+Could not read the attachment	Tidak dapat membaca lampiran
+Could not decode the image	Tidak dapat mendekode gambar
+Run shell command	Jalankan perintah shell
+Shell command failed	Perintah shell gagal
+Shell command	Perintah shell
+Runs directly in this session's working directory, with the server's permissions. Review the command carefully; it can change files or run programs.	Dijalankan langsung di direktori kerja sesi ini dengan izin server. Periksa perintah dengan cermat; perintah dapat mengubah file atau menjalankan program.
+Could not save the backup	Tidak dapat menyimpan cadangan
+A backup with this name already exists	Cadangan dengan nama ini sudah ada
+Could not stop the server for backup	Tidak dapat menghentikan server untuk pencadangan
+Could not make OpenCode executable	Tidak dapat membuat OpenCode dapat dijalankan
+Could not replace the OpenCode binary	Tidak dapat mengganti program OpenCode
+Memory import is too large	Data memori yang diimpor terlalu besar
+Memory archive has too many files	Arsip memori memiliki terlalu banyak file
+Clear search	Hapus pencarian
+Color palette	Palet warna
+Choose the colors for the paper interface. Classic keeps its own palette.	Pilih warna untuk antarmuka kertas. Tampilan klasik menggunakan paletnya sendiri.
+Paper	Kertas
+Mist	Kabut
+Dusk	Senja
+Some shared files could not be imported. Each file must be 256 MB or smaller, and a share can contain up to 10 files and 512 MB.	Beberapa file bersama tidak dapat diimpor. Setiap file maksimal 256 MB; satu kiriman maksimal 10 file dan 512 MB.
+Invalid change data; can't undo safely	Data perubahan tidak valid; tidak dapat membatalkan dengan aman
+Can't safely undo a change without a final newline	Tidak dapat membatalkan perubahan tanpa baris baru terakhir dengan aman
+No change data to undo	Tidak ada data perubahan untuk dibatalkan
+Incomplete change data; can't undo safely	Data perubahan tidak lengkap; tidak dapat membatalkan dengan aman
+Can't safely locate this change	Lokasi perubahan tidak dapat ditentukan dengan aman
+The file changed or the change is ambiguous; can't undo safely	File telah berubah atau perubahan ambigu; tidak dapat membatalkan dengan aman

@@ -2220,3 +2220,47 @@ One quiet shape that listens, thinks and talks	Uma forma tranquila que ouve, pen
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Salvar vários arquivos, menus que deixavam ver o chat por trás, telas que piscavam ao voltar, corte de foto, arquivos grandes
 Nothing here can go without losing what you'd miss.	Nada aqui pode sair sem perder algo que fará falta.
 Cleared	Limpo
+Command failed	Falha ao executar comando
+Share conversation	Compartilhar conversa
+Could not check sharing	Não foi possível verificar o compartilhamento
+Share conversation?	Compartilhar conversa?
+Manage shared conversation	Gerenciar conversa compartilhada
+Create link	Criar link
+Stop sharing	Parar de compartilhar
+The server did not return a sharing link	O servidor não retornou um link de compartilhamento
+OpenCode conversation	Conversa do OpenCode
+Sharing link copied	Link copiado
+Could not share conversation	Não foi possível compartilhar a conversa
+Sharing stopped	Compartilhamento encerrado
+Could not stop sharing	Não foi possível parar de compartilhar
+This publishes the conversation through the OpenCode server's sharing service. Anyone with the link may be able to read it. Only share if it contains no private information.	Isso publica a conversa pelo serviço de compartilhamento do servidor OpenCode. Qualquer pessoa com o link pode lê-la. Compartilhe apenas se não houver informações privadas.
+Anyone with this link may be able to read the conversation. Stop sharing to revoke the link.	Qualquer pessoa com este link pode ler a conversa. Pare de compartilhar para revogar o link.
+Copy link	Copiar link
+Attachment is too large to send inline	O anexo é grande demais para enviar na mensagem
+Could not encode the image	Não foi possível codificar a imagem
+Could not read the attachment	Não foi possível ler o anexo
+Could not decode the image	Não foi possível decodificar a imagem
+Run shell command	Executar comando no terminal
+Shell command failed	Falha ao executar comando no terminal
+Shell command	Comando do terminal
+Runs directly in this session's working directory, with the server's permissions. Review the command carefully; it can change files or run programs.	Executa diretamente na pasta de trabalho desta sessão, com as permissões do servidor. Confira o comando com cuidado: ele pode alterar arquivos ou executar programas.
+Could not save the backup	Não foi possível salvar o backup
+A backup with this name already exists	Já existe um backup com este nome
+Could not stop the server for backup	Não foi possível parar o servidor para o backup
+Could not make OpenCode executable	Não foi possível tornar o OpenCode executável
+Could not replace the OpenCode binary	Não foi possível substituir o executável do OpenCode
+Memory import is too large	A importação de memória é grande demais
+Memory archive has too many files	O arquivo de memória contém arquivos demais
+Clear search	Limpar busca
+Color palette	Paleta de cores
+Choose the colors for the paper interface. Classic keeps its own palette.	Escolha as cores da interface de papel. O estilo clássico mantém sua própria paleta.
+Paper	Papel
+Mist	Névoa
+Dusk	Crepúsculo
+Some shared files could not be imported. Each file must be 256 MB or smaller, and a share can contain up to 10 files and 512 MB.	Alguns arquivos compartilhados não puderam ser importados. Cada arquivo deve ter no máximo 256 MB; um compartilhamento pode ter até 10 arquivos e 512 MB.
+Invalid change data; can't undo safely	Dados de alteração inválidos; não é possível desfazer com segurança
+Can't safely undo a change without a final newline	Não é possível desfazer com segurança uma alteração sem uma quebra de linha final
+No change data to undo	Não há dados de alteração para desfazer
+Incomplete change data; can't undo safely	Dados de alteração incompletos; não é possível desfazer com segurança
+Can't safely locate this change	Não é possível localizar esta alteração com segurança
+The file changed or the change is ambiguous; can't undo safely	O arquivo mudou ou a alteração é ambígua; não é possível desfazer com segurança

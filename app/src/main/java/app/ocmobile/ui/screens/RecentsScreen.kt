@@ -9,12 +9,17 @@ import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +46,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,7 +89,6 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
     val perms by Graph.chats.permissions.collectAsState()
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("all") }
-    var filterMenu by remember { mutableStateOf(false) }
     var selecting by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<String>() }
     var confirm by remember { mutableStateOf(false) }
@@ -123,16 +131,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                 left = { if (selecting) IconBtn(Ic.Back, { selecting = false; selected.clear() }) else app.ocmobile.ui.components.MenuBtn(onMenu) },
                 right = {
                     if (selecting) IconBtn(Ic.Trash, { if (selected.isNotEmpty()) confirm = true }, tint = if (selected.isEmpty()) c.textDim else c.text)
-                    else {
-                        Box {
-                            IconBtn(Ic.Sliders, { filterMenu = true })
-                            if (filterMenu) app.ocmobile.ui.components.FloatMenu({ filterMenu = false },
-                                listOf("all" to "All", "pinned" to "Pinned", "working" to "Working", "input" to "Needs input", "archived" to "Archived").map { (k, l) ->
-                                    app.ocmobile.ui.components.FloatItem(l, selected = filter == k) { filter = k }
-                                })
-                        }
-                        IconBtn(Ic.ListCheck, { selecting = true })
-                    }
+                    else IconBtn(Ic.ListCheck, { selecting = true })
                 },
             )
             // from the drawer: the search bar rises from the bottom to its place, the keyboard opens by itself
@@ -152,13 +151,32 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     .graphicsLayer { translationY = fly.value * size.height * 14f; alpha = 1f - fly.value * 0.3f }
                     .clip(barShape)
                     .then(if (pill) Modifier.background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, barShape) else Modifier.border(1.5.dp, c.border, barShape))
-                    .padding(horizontal = 18.dp, vertical = if (pill) 15.dp else 14.dp),
+                    .heightIn(min = 56.dp).padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Search, tint = c.textDim, size = 24.dp); Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Txt(if (Graph.prefs.searchProjects) "Search chats, projects and memory" else "Search chats and memory", size = 18.sp, color = c.textDim)
-                    BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().focusRequester(focus))
+                    if (query.isEmpty()) Txt(if (Graph.prefs.searchProjects) "Search chats, projects and memory" else "Search chats and memory", Modifier.clearAndSetSemantics { }, size = 18.sp, color = c.textDim, maxLines = 1)
+                    val searchLabel = app.ocmobile.data.I18n.t(if (Graph.prefs.searchProjects) "Search chats, projects and memory" else "Search chats and memory")
+                    BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp, fontFamily = Oc.body), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = searchLabel })
+                }
+                if (query.isNotEmpty()) IconBtn(Ic.Close, { query = "" }, tint = c.textDim, iconSize = 18.dp, contentDescription = app.ocmobile.data.I18n.t("Clear search"))
+            }
+            // Filters stay visible, so people can see and change the active view without opening a menu.
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
+                listOf("all" to "All", "pinned" to "Pinned", "working" to "Working", "input" to "Needs input", "archived" to "Archived").forEach { (key, title) ->
+                    val on = filter == key
+                    Box(
+                        Modifier.heightIn(min = 48.dp).clip(Oc.pill)
+                            .background(if (on) c.text else c.surface)
+                            .then(if (on) Modifier else Modifier.border(1.dp, c.border, Oc.pill))
+                            .selectable(selected = on, role = Role.RadioButton, onClick = { filter = key })
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Txt(title, size = 14.sp, color = if (on) c.bg else c.textDim, weight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium, maxLines = 1) }
                 }
             }
             if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) EmptyState(Ic.Code, if (query.isNotBlank()) "Nothing found" else "Nothing here", if (query.isNotBlank()) "No chat, project or memory has these words." else if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp), mood = if (query.isNotBlank()) app.ocmobile.ui.components.MiniMood.Search else app.ocmobile.ui.components.MiniMood.Idle)

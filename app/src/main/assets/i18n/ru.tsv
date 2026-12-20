@@ -2220,3 +2220,47 @@ One quiet shape that listens, thinks and talks	Одна спокойная фи�
 Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files	Сохранение нескольких файлов, меню, сквозь которые был виден чат, мигание после «назад», обрезка фото, большие файлы
 Nothing here can go without losing what you'd miss.	Здесь нечего удалить, не потеряв нужное.
 Cleared	Очищено
+Command failed	Не удалось выполнить команду
+Share conversation	Поделиться беседой
+Could not check sharing	Не удалось проверить доступ по ссылке
+Share conversation?	Поделиться беседой?
+Manage shared conversation	Управление доступом к беседе
+Create link	Создать ссылку
+Stop sharing	Закрыть доступ
+The server did not return a sharing link	Сервер не вернул ссылку для доступа
+OpenCode conversation	Беседа OpenCode
+Sharing link copied	Ссылка скопирована
+Could not share conversation	Не удалось поделиться беседой
+Sharing stopped	Доступ закрыт
+Could not stop sharing	Не удалось закрыть доступ
+This publishes the conversation through the OpenCode server's sharing service. Anyone with the link may be able to read it. Only share if it contains no private information.	Беседа будет опубликована через службу обмена сервера OpenCode. Любой, у кого есть ссылка, может её прочитать. Делитесь только беседами без личной информации.
+Anyone with this link may be able to read the conversation. Stop sharing to revoke the link.	Любой, у кого есть ссылка, может прочитать беседу. Закройте доступ, чтобы отозвать ссылку.
+Copy link	Копировать ссылку
+Attachment is too large to send inline	Вложение слишком велико для отправки в сообщении
+Could not encode the image	Не удалось закодировать изображение
+Could not read the attachment	Не удалось прочитать вложение
+Could not decode the image	Не удалось декодировать изображение
+Run shell command	Выполнить команду оболочки
+Shell command failed	Не удалось выполнить команду оболочки
+Shell command	Команда оболочки
+Runs directly in this session's working directory, with the server's permissions. Review the command carefully; it can change files or run programs.	Команда выполняется непосредственно в рабочей папке этой сессии с правами сервера. Внимательно проверьте её: она может изменять файлы и запускать программы.
+Could not save the backup	Не удалось сохранить резервную копию
+A backup with this name already exists	Резервная копия с таким именем уже существует
+Could not stop the server for backup	Не удалось остановить сервер для резервного копирования
+Could not make OpenCode executable	Не удалось сделать OpenCode исполняемым
+Could not replace the OpenCode binary	Не удалось заменить исполняемый файл OpenCode
+Memory import is too large	Импортируемые данные памяти слишком велики
+Memory archive has too many files	В архиве памяти слишком много файлов
+Clear search	Очистить поиск
+Color palette	Цветовая палитра
+Choose the colors for the paper interface. Classic keeps its own palette.	Выберите цвета бумажного интерфейса. У классического вида своя палитра.
+Paper	Бумага
+Mist	Туман
+Dusk	Сумерки
+Some shared files could not be imported. Each file must be 256 MB or smaller, and a share can contain up to 10 files and 512 MB.	Не удалось импортировать некоторые файлы. Размер каждого файла — не более 256 МБ, всего — до 10 файлов и 512 МБ.
+Invalid change data; can't undo safely	Некорректные данные изменений; безопасно отменить нельзя
+Can't safely undo a change without a final newline	Нельзя безопасно отменить изменение без завершающего перевода строки
+No change data to undo	Нет данных изменений для отмены
+Incomplete change data; can't undo safely	Неполные данные изменений; безопасно отменить нельзя
+Can't safely locate this change	Не удалось безопасно найти это изменение
+The file changed or the change is ambiguous; can't undo safely	Файл изменился или изменение неоднозначно; безопасно отменить нельзя

@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.horizontalScroll
@@ -461,6 +463,10 @@ fun AppearanceScreen(nav: Nav) {
                     trailing = { Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent)) },
                 )
             }
+            if (prefs.edition == "cloud" && prefs.cloudStyle != "classic") {
+                app.ocmobile.ui.components.SectionLabel("Color palette")
+                CloudPaletteCards()
+            }
             app.ocmobile.ui.components.SectionLabel("Text")
             SettingsGroup {
                 SettingsRow("Font", subtitle = if (prefs.fontStyle == "default") "Default (serif replies)" else "System", icon = Ic.FontSize, onClick = { dialog = "font" })
@@ -498,6 +504,50 @@ fun AppearanceScreen(nav: Nav) {
         "density" -> ChoiceDialog("Space between messages", listOf(Triple("compact", "Compact", null), Triple("", "Normal", null), Triple("roomy", "Roomy", null)), prefs.chatDensity, { prefs.chatDensity = it }) { dialog = null }
         "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
         "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
+    }
+}
+
+/** Live palette samples use the active light/dark mode, without changing classic's sky. */
+@Composable
+private fun CloudPaletteCards() {
+    val c = Oc.c
+    val prefs = Graph.prefs
+    val selected = app.ocmobile.ui.theme.CloudPalettes.of(prefs.cloudPalette).id
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Row(
+            Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            app.ocmobile.ui.theme.CloudPalettes.all.forEach { palette ->
+                val on = palette.id == selected
+                val sample = if (c.isDark) palette.dark else palette.light
+                Column(
+                    Modifier.weight(1f).clip(Oc.round(18.dp))
+                        .background(c.surface).border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, Oc.round(18.dp))
+                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { prefs.cloudPalette = palette.id })
+                        .padding(8.dp),
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().height(70.dp).clip(Oc.round(11.dp)).background(sample.bg).padding(8.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(sample.accent))
+                            Box(Modifier.weight(1f).height(4.dp).clip(Oc.pill).background(sample.text.copy(alpha = 0.75f)))
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            Box(Modifier.fillMaxWidth(0.7f).height(15.dp).clip(Oc.round(6.dp)).background(sample.userBubble))
+                        }
+                        Box(Modifier.fillMaxWidth().height(13.dp).clip(Oc.pill).background(sample.surface).border(1.dp, sample.border, Oc.pill))
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Txt(palette.title, Modifier.weight(1f), size = 13.sp, weight = FontWeight.Medium, maxLines = 1)
+                        if (on) Ico(Ic.Check, tint = c.text, size = 16.dp)
+                    }
+                }
+            }
+        }
+        Txt("Choose the colors for the paper interface. Classic keeps its own palette.", Modifier.padding(start = 4.dp, top = 10.dp), size = 13.sp, color = c.textDim, lineHeight = 19.sp)
     }
 }
 
