@@ -1,6 +1,8 @@
 package app.ocmobile
 
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.*
+import app.ocmobile.ui.V2Tv
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,7 +16,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // no saved state: the app was started fresh, not brought back from the background
         if (savedInstanceState == null) app.ocmobile.ui.NavMemory.startFresh()
-        setContent { OcTheme { OcRoot() } }
+        setContent { OcTheme {
+            var v2 by remember { mutableStateOf(false) }
+            if (v2) V2Tv(onExit = { v2 = false }) else {
+                if (BuildConfig.TV_MODE) {
+                    androidx.compose.foundation.layout.Box {
+                        OcRoot()
+                        androidx.compose.material3.TextButton(onClick = { v2 = true }, modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopEnd)) { androidx.compose.material3.Text("2.x") }
+                    }
+                } else OcRoot()
+            }
+        } }
         handle(intent)
     }
 
