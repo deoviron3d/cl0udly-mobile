@@ -290,7 +290,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
         // a stray touch must not throw the panel away: taps outside count only after it has been open a moment,
         // and with a choice open below they close that choice first
         val openedAt = remember { System.currentTimeMillis() }
-        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {
+        Box(Modifier.fillMaxSize().tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {
             when {
                 System.currentTimeMillis() - openedAt < 450 -> Unit
                 drop != null -> drop = null
@@ -307,7 +307,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
                     }
                     .clip(RoundedCornerShape(32.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(32.dp))
-                    .clickable(remember { MutableInteractionSource() }, null) {}
+                    .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(Mo.MEDIUM, easing = Mo.Out))
                     .padding(vertical = 10.dp),
             ) {
@@ -389,7 +389,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 KimiNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
                             }
                             // a tap on the dimmed list closes the choice
-                            if (drop != null) Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null) { drop = null })
+                            if (drop != null) Box(Modifier.matchParentSize().tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) { drop = null })
                             var shownDrop by remember { mutableStateOf("effort") }
                             drop?.let { shownDrop = it }
                             androidx.compose.animation.AnimatedVisibility(
@@ -401,7 +401,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 Column(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.surfaceHigh)
                                         .border(1.dp, c.border, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                                        .clickable(remember { MutableInteractionSource() }, null) {}.padding(bottom = 6.dp),
+                                        .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {}.padding(bottom = 6.dp),
                                 ) {
                                     // the same row, now open: a tap folds it back
                                     Row(
@@ -611,12 +611,12 @@ fun KimiAddPanel(
     fun go(to: () -> Unit) { onDismiss(); to() }
     val permLabel = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().tvSkipFocus().clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {
             Column(
                 Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * 24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
                     .clip(RoundedCornerShape(32.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(32.dp))
-                    .clickable(remember { MutableInteractionSource() }, null) {}
+                    .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(240, easing = FastOutSlowInEasing))
                     .padding(vertical = 10.dp),
             ) {

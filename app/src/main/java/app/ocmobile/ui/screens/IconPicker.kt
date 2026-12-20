@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -45,7 +46,7 @@ fun IconPickerSheet(onDismiss: () -> Unit) {
                 val sel = AppIcons.current(Graph.prefs.appIcon) == icon.id
                 Column(
                     Modifier.fillMaxWidth().clip(Oc.round(20.dp))
-                        .clickable { Graph.prefs.appIcon = icon.id; AppIcons.apply(ctx, icon.id) }.padding(vertical = 8.dp),
+                        .tvFocusIndicator().clickable { Graph.prefs.appIcon = icon.id; AppIcons.apply(ctx, icon.id) }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(

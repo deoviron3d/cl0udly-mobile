@@ -193,7 +193,7 @@ fun MagnetSheet(
             Box(
                 Modifier.fillMaxSize()
                     .background(c.scrim.copy(alpha = c.scrim.alpha * ((h - pos.value) / (h - lowest).coerceAtLeast(1f)).coerceIn(0f, 1f)))
-                    .clickable(remember { MutableInteractionSource() }, null) { close() },
+                    .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) { close() },
             )
             val shape = if (Oc.terminal) RectangleShape else RoundedCornerShape(topStart = corner, topEnd = corner)
             // the whole sheet drags; lists inside scroll first and hand over at their top (nested above)
@@ -202,7 +202,7 @@ fun MagnetSheet(
                     .heightIn(max = with(density) { (h - top).toDp() })
                     .onSizeChanged { sheetH = it.height.toFloat() }
                     .clip(shape).background(color ?: c.bg)
-                    .clickable(remember { MutableInteractionSource() }, null) {}
+                    .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {}
                     .nestedScroll(nested)
                     .draggable(
                         rememberDraggableState { dragBy(it) }, Orientation.Vertical,

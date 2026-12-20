@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.animation.core.tween
 import app.ocmobile.ui.theme.Mo
@@ -131,7 +132,7 @@ fun CodeScreen(nav: Nav, onMenu: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(start = 8.dp, top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt("Sessions", Modifier.weight(1f), size = 14.sp, color = c.textDim)
                         Box {
-                            Row(Modifier.clip(CircleShape).clickable { filterMenu = true }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.clip(CircleShape).tvFocusIndicator().clickable { filterMenu = true }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Txt(mapOf("all" to "All", "pinned" to "Pinned", "working" to "Working", "input" to "Needs input")[filter]!!, size = 16.sp, color = c.textDim)
                                 Spacer(Modifier.width(4.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 18.dp)
                             }
@@ -265,7 +266,7 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
             // QR scanner from Play services; without it the code can be opened with the phone's camera
             val ctx = androidx.compose.ui.platform.LocalContext.current
             Box(
-                Modifier.fillMaxWidth().clip(Oc.pill).background(c.text).clickable {
+                Modifier.fillMaxWidth().clip(Oc.pill).background(c.text).tvFocusIndicator().clickable {
                     error = null
                     val opts = com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
                         .setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_QR_CODE).build()

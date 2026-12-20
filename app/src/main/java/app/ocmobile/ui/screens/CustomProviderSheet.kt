@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +98,7 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
                 if (found.size > 8) OcTextField(filter, { filter = it }, placeholder = "Search models", mono = true)
                 found.filter { filter.isBlank() || it.id.contains(filter.trim(), true) || it.name.contains(filter.trim(), true) }.forEach { m ->
                     val on = m.id in picked
-                    Row(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).clickable { if (on) picked.remove(m.id) else picked.add(m.id) }.padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).tvFocusIndicator().clickable { if (on) picked.remove(m.id) else picked.add(m.id) }.padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Ico(if (on) Ic.Check else Ic.Plus, size = 18.dp, tint = if (on) c.accent else c.textDim)
                         Spacer(Modifier.width(10.dp))
                         Txt(m.name, size = 15.sp, maxLines = 1)

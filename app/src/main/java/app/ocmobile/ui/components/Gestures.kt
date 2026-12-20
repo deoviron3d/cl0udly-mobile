@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -33,8 +34,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import app.ocmobile.Graph
 
 /** A high-contrast focus outline for TV remote navigation; touch layouts are unchanged. */
-fun Modifier.tvFocusIndicator(): Modifier = composed {
-    if (!app.ocmobile.BuildConfig.TV_MODE) return@composed this
+fun Modifier.tvFocusIndicator(enabled: Boolean = app.ocmobile.BuildConfig.TV_MODE): Modifier = composed {
+    if (!enabled) return@composed this
     var focused by remember { mutableStateOf(false) }
     this.onFocusChanged { focused = it.isFocused }.drawWithContent {
         drawContent()
@@ -48,6 +49,9 @@ fun Modifier.tvFocusIndicator(): Modifier = composed {
         }
     }
 }
+
+/** Decorative scrims still handle pointer taps but shouldn't be selected by a TV remote. */
+fun Modifier.tvSkipFocus(): Modifier = if (app.ocmobile.BuildConfig.TV_MODE) focusProperties { canFocus = false } else this
 
 /**
  * A press like in Claude: no ripple, a slight "sink" and dimming; a long press vibrates.

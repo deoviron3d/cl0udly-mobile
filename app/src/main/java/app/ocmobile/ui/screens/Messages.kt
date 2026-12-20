@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.Mo
 
@@ -421,7 +422,7 @@ private fun ReasoningBlock(p: Part) {
     val c = Oc.c
     var open by remember { mutableStateOf(false) }
     Column {
-        Row(Modifier.clip(Oc.round(10.dp)).clickable { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.clip(Oc.round(10.dp)).tvFocusIndicator().clickable { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (Oc.look.id == "cloud") app.ocmobile.ui.components.MiniCloudIcon(16.dp) else Ico(Ic.Cloud, tint = c.textDim, size = 16.dp)
             Spacer(Modifier.width(8.dp))
             Txt("Thinking", size = 14.sp, color = c.textDim)
@@ -553,7 +554,7 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
         else title ?: (name + toolSummary(input).let { if (it.isBlank()) "" else ": $it" })
 
     Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface)) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().tvFocusIndicator().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Ico(toolIcon(name), tint = c.textDim, size = 20.dp); Spacer(Modifier.width(12.dp))
             Txt(head, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f)); Spacer(Modifier.width(10.dp))
             val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, label = "chev")
@@ -933,7 +934,7 @@ private fun CompactedLine(summary: String, done: Boolean) {
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(Oc.round(12.dp)).clickable(enabled = done && summary.isNotBlank()) { open = !open }.padding(vertical = 12.dp),
+            Modifier.fillMaxWidth().clip(Oc.round(12.dp)).tvFocusIndicator().clickable(enabled = done && summary.isNotBlank()) { open = !open }.padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f).height(1.dp).background(c.border))

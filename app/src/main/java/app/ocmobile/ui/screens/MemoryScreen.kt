@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import kotlinx.coroutines.launch
 import app.ocmobile.ui.theme.screenBackdrop
@@ -121,7 +122,7 @@ fun MemoryScreen(nav: Nav) {
             )
             Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 picked?.let { n ->
-                    Column(Modifier.fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).clickable { n.file?.takeIf { it.name != "MEMORY.md" }?.let { open = it } }.padding(16.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).tvFocusIndicator().clickable { n.file?.takeIf { it.name != "MEMORY.md" }?.let { open = it } }.padding(16.dp)) {
                         Txt(n.label, size = 15.sp, maxLines = 4)
                         n.file?.takeIf { n.kind == 2 }?.let { Txt(it.nameWithoutExtension, size = 12.sp, color = c.textDim) }
                     }

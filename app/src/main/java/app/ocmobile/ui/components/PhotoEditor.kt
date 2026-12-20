@@ -122,7 +122,7 @@ fun PhotoEditor(a: Attachment, onDone: (Attachment) -> Unit, onCancel: () -> Uni
                         Box(
                             Modifier.size(28.dp).clip(CircleShape).background(k)
                                 .border(if (k == color) 3.dp else 1.dp, if (k == color) Color.White else Color.White.copy(alpha = .4f), CircleShape)
-                                .clickable { color = k },
+                                .tvFocusIndicator().clickable { color = k },
                         )
                     }
                 } else Txt("Drag the corners", size = 14.sp, color = Color.White.copy(alpha = .7f))
@@ -234,7 +234,7 @@ private fun Surface(
 
 @Composable
 private fun TextBtn(label: String, bold: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp)) {
+    Box(Modifier.clip(CircleShape).tvFocusIndicator().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Txt(label, size = 17.sp, color = Color.White, weight = if (bold) FontWeight.SemiBold else null)
     }
 }
@@ -242,7 +242,7 @@ private fun TextBtn(label: String, bold: Boolean = false, onClick: () -> Unit) {
 @Composable
 private fun Tool(icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(46.dp).clip(CircleShape).background(if (on) Color.White else Color.White.copy(alpha = .12f)).clickable(onClick = onClick),
+        Modifier.size(46.dp).clip(CircleShape).background(if (on) Color.White else Color.White.copy(alpha = .12f)).tvFocusIndicator().clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Ico(icon, tint = if (on) Color.Black else Color.White, size = 22.dp) }
 }

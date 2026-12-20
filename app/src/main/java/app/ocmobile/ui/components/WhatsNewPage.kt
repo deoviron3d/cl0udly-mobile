@@ -84,7 +84,7 @@ fun WhatsNewPage(version: String, features: List<Feature>, onDone: () -> Unit) {
     BackHandler { close() }
     Box(
         Modifier.fillMaxSize().graphicsLayer { alpha = enter.value }.background(c.bg)
-            .clickable(remember { MutableInteractionSource() }, null) {},
+            .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {},
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(

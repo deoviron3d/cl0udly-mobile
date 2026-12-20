@@ -244,14 +244,14 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
     val border = look !in setOf("chatgpt", "messenger", "cards")
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f * enter.value)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss)) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f * enter.value)).tvSkipFocus().clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss)) {
             Column(
                 Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 62.dp, start = 10.dp, end = 10.dp).widthIn(max = 440.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * -16.dp.toPx() }
                     .clip(shape).background(bg)
                     .then(if (border) Modifier.border(1.dp, c.border, shape) else Modifier)
                     .then(if (look == "notebook") Modifier.lookBackdrop() else Modifier)
-                    .clickable(remember { MutableInteractionSource() }, null) {}
+                    .tvSkipFocus().clickable(remember { MutableInteractionSource() }, null) {}
                     .heightIn(max = 660.dp).verticalScroll(rememberScrollState())
                     .padding(if (look == "cards") 0.dp else 18.dp),
                 verticalArrangement = Arrangement.spacedBy(if (look == "cards") 8.dp else 0.dp),

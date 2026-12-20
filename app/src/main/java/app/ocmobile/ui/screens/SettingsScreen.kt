@@ -1,4 +1,5 @@
 package app.ocmobile.ui.screens
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
@@ -36,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.imePadding
 import app.ocmobile.ui.components.tap
-import app.ocmobile.ui.components.tvFocusIndicator
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -110,7 +110,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Txt(if (hasGo) "OpenCode Go" else "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
             } else Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().riseIn(0).then(card)
-                    .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
+                    .tvFocusIndicator().clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // the photo opens Profile, where it can be changed
@@ -639,7 +639,7 @@ private fun ColorModeCards() {
                 androidx.compose.foundation.layout.Box(
                     Modifier.fillMaxWidth().height(64.dp).clip(shape)
                         .border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, shape)
-                        .clickable { prefs.colorMode = k },
+                        .tvFocusIndicator().clickable { prefs.colorMode = k },
                 ) {
                     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                         val light = androidx.compose.ui.graphics.Color(0xFFF6F5F2); val dark = androidx.compose.ui.graphics.Color(0xFF1B1B1D)

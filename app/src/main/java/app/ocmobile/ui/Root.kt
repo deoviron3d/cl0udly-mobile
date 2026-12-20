@@ -1,4 +1,5 @@
 package app.ocmobile.ui
+import app.ocmobile.ui.components.tvFocusIndicator
 
 import androidx.compose.animation.animateContentSize
 
@@ -188,7 +189,7 @@ private fun ReplyBanner() {
             }
             Row(
                 Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp))
-                    .clickable { shown = null; app.ocmobile.ui.NavMemory.nav.openChat(id) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                    .tvFocusIndicator().clickable { shown = null; app.ocmobile.ui.NavMemory.nav.openChat(id) }.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(34.dp).clip(CircleShape).background(c.text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
@@ -676,7 +677,7 @@ private fun ServerBanner(rt: RuntimeState) {
             val cloud = Oc.look.id == "cloud" || Oc.almost
             Row(
                 Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
-                    .clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
+                    .tvFocusIndicator().clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
                         when {
                             !Graph.paths.localSupported -> Graph.chats.openRequest.value = "route:code"
                             // a silent server: its log and the background settings are on the Server screen
@@ -717,7 +718,7 @@ private fun UndoHost() {
             ) {
                 Txt(last?.text.orEmpty(), size = 15.sp, color = c.text)
                 Spacer(Modifier.width(14.dp))
-                Box(Modifier.clip(Oc.round(14.dp)).clickable { last?.undo?.invoke(); Graph.chats.undo.value = null }.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Box(Modifier.clip(Oc.round(14.dp)).tvFocusIndicator().clickable { last?.undo?.invoke(); Graph.chats.undo.value = null }.padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Txt("Undo", size = 15.sp, color = c.link, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             }
