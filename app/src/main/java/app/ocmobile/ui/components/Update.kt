@@ -56,6 +56,8 @@ object UpdateUi { val open = mutableStateOf(false) }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateHost() {
+    // Phone APK releases have a different application ID and cannot update the TV build.
+    if (app.ocmobile.BuildConfig.TV_MODE) { WhatsNewHost(); OcNotice(); return }
     val st by Updater.state.collectAsState()
     var dismissed by remember { mutableStateOf("") }
     // not only on launch: the app lives in the background for days, so coming back to it checks too

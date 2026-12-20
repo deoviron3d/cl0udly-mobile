@@ -119,7 +119,7 @@ fun TabBar(nav: Nav, floating: Boolean = false) {
                 Box(
                     (if (scroll) Modifier.width(64.dp) else Modifier.weight(1f)).height(48.dp)
                         .clip(Oc.pill).background(bg)
-                        .selectable(selected = on, role = Role.Tab, onClick = { haptic(); if (!on || nav.current != t.route) nav.root(t.route) })
+                        .tvFocusIndicator().selectable(selected = on, role = Role.Tab, onClick = { haptic(); if (!on || nav.current != t.route) nav.root(t.route) })
                         .semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
                 ) {

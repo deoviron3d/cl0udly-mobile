@@ -11,6 +11,16 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -21,6 +31,23 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import app.ocmobile.Graph
+
+/** A high-contrast focus outline for TV remote navigation; touch layouts are unchanged. */
+fun Modifier.tvFocusIndicator(): Modifier = composed {
+    if (!app.ocmobile.BuildConfig.TV_MODE) return@composed this
+    var focused by remember { mutableStateOf(false) }
+    this.onFocusChanged { focused = it.isFocused }.drawWithContent {
+        drawContent()
+        if (focused) {
+            val inset = 3.dp.toPx()
+            val w = (size.width - inset * 2).coerceAtLeast(0f)
+            val h = (size.height - inset * 2).coerceAtLeast(0f)
+            val corner = CornerRadius(10.dp.toPx())
+            drawRoundRect(Color.Black, Offset(inset, inset), Size(w, h), corner, style = Stroke(6.dp.toPx()))
+            drawRoundRect(Color.White, Offset(inset, inset), Size(w, h), corner, style = Stroke(3.dp.toPx()))
+        }
+    }
+}
 
 /**
  * A press like in Claude: no ripple, a slight "sink" and dimming; a long press vibrates.
@@ -45,6 +72,7 @@ fun Modifier.tap(
     val haptic = LocalHapticFeedback.current
     this
         .graphicsLayer { scaleX = s; scaleY = s; alpha = a }
+        .tvFocusIndicator()
         .combinedClickable(
             interactionSource = source, indication = null, enabled = enabled,
             onLongClick = onLongClick?.let { l -> { if (Graph.prefs.haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress); l() } },

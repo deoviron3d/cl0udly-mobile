@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.ocmobile.Graph
 import app.ocmobile.ui.components.tap
+import app.ocmobile.ui.components.tvFocusIndicator
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
 import app.ocmobile.ui.components.EmptyState
@@ -158,7 +159,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Txt(if (Graph.prefs.searchProjects) "Search chats, projects and memory" else "Search chats and memory", Modifier.clearAndSetSemantics { }, size = 18.sp, color = c.textDim, maxLines = 1)
                     val searchLabel = app.ocmobile.data.I18n.t(if (Graph.prefs.searchProjects) "Search chats, projects and memory" else "Search chats and memory")
-                    BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp, fontFamily = Oc.body), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = searchLabel })
+                    BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp, fontFamily = Oc.body), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().tvFocusIndicator().focusRequester(focus).semantics { contentDescription = searchLabel })
                 }
                 if (query.isNotEmpty()) IconBtn(Ic.Close, { query = "" }, tint = c.textDim, iconSize = 18.dp, contentDescription = app.ocmobile.data.I18n.t("Clear search"))
             }
@@ -173,7 +174,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                         Modifier.heightIn(min = 48.dp).clip(Oc.pill)
                             .background(if (on) c.text else c.surface)
                             .then(if (on) Modifier else Modifier.border(1.dp, c.border, Oc.pill))
-                            .selectable(selected = on, role = Role.RadioButton, onClick = { filter = key })
+                            .tvFocusIndicator().selectable(selected = on, role = Role.RadioButton, onClick = { filter = key })
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) { Txt(title, size = 14.sp, color = if (on) c.bg else c.textDim, weight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium, maxLines = 1) }

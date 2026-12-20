@@ -542,7 +542,7 @@ fun OcTextField(
                 keyboardType = if (password) KeyboardType.Password else keyboardType,
                 capitalization = if (!singleLine && !mono && !password && keyboardType == KeyboardType.Text) androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
             ),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().tvFocusIndicator(),
         )
     }
 }

@@ -429,28 +429,30 @@ fun AboutScreen(nav: Nav) {
                 SettingsRow("OpenCode documentation", icon = Ic.External, onClick = { open("https://opencode.ai/docs") })
                 SettingsRow("OpenCode Go console", icon = Ic.External, onClick = { open("https://opencode.ai/console") })
             }
-            // Updates from GitHub releases
-            val upd by app.ocmobile.data.Updater.state.collectAsState()
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow(
-                    "Check for updates", icon = Ic.Download, chevron = true,
-                    subtitle = when (val u = upd) {
-                        is app.ocmobile.data.Updater.State.Checking -> "Checking GitHub…"
-                        is app.ocmobile.data.Updater.State.UpToDate -> "You're on the newest version"
-                        is app.ocmobile.data.Updater.State.Available -> "${u.r.name} is out. Tap to install"
-                        is app.ocmobile.data.Updater.State.Downloading -> "Downloading ${(u.progress * 100).toInt()}%"
-                        is app.ocmobile.data.Updater.State.Installing -> "Installing…"
-                        is app.ocmobile.data.Updater.State.Failed -> u.message
-                        else -> "From releases of ${app.ocmobile.data.Updater.REPO}"
-                    },
-                    onClick = {
-                        if (upd !is app.ocmobile.data.Updater.State.Available) app.ocmobile.data.Updater.check()
-                        app.ocmobile.ui.components.UpdateUi.open.value = true
-                    },
-                )
-                SettingsRow("Check automatically", subtitle = "Looks for a new version when the app starts", icon = Ic.Refresh,
-                    trailing = { OcSwitch(Graph.prefs.updateAuto) { Graph.prefs.updateAuto = it } })
+            // Phone releases cannot update the separately packaged TV build.
+            if (!app.ocmobile.BuildConfig.TV_MODE) {
+                val upd by app.ocmobile.data.Updater.state.collectAsState()
+                Spacer(Modifier.height(16.dp))
+                SettingsGroup {
+                    SettingsRow(
+                        "Check for updates", icon = Ic.Download, chevron = true,
+                        subtitle = when (val u = upd) {
+                            is app.ocmobile.data.Updater.State.Checking -> "Checking GitHub…"
+                            is app.ocmobile.data.Updater.State.UpToDate -> "You're on the newest version"
+                            is app.ocmobile.data.Updater.State.Available -> "${u.r.name} is out. Tap to install"
+                            is app.ocmobile.data.Updater.State.Downloading -> "Downloading ${(u.progress * 100).toInt()}%"
+                            is app.ocmobile.data.Updater.State.Installing -> "Installing…"
+                            is app.ocmobile.data.Updater.State.Failed -> u.message
+                            else -> "From releases of ${app.ocmobile.data.Updater.REPO}"
+                        },
+                        onClick = {
+                            if (upd !is app.ocmobile.data.Updater.State.Available) app.ocmobile.data.Updater.check()
+                            app.ocmobile.ui.components.UpdateUi.open.value = true
+                        },
+                    )
+                    SettingsRow("Check automatically", subtitle = "Looks for a new version when the app starts", icon = Ic.Refresh,
+                        trailing = { OcSwitch(Graph.prefs.updateAuto) { Graph.prefs.updateAuto = it } })
+                }
             }
             Txt(
                 "Unofficial client. Bundles proot and libtalloc from the Termux packages (GPL-2.0 / LGPL-3.0) and downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run.",

@@ -145,7 +145,8 @@ fun OcRoot() {
     LaunchedEffect(app.ocmobile.data.MegaSearch.shake) {
         if (app.ocmobile.data.MegaSearch.shake > 0) listOf(-6f, 5f, -4f, 3f, 0f).forEach { shakeX.animateTo(it, androidx.compose.animation.core.tween(30)) }
     }
-    Box(Modifier.fillMaxSize().background(c.bg).then(Modifier.trackTouches()).graphicsLayer { translationX = shakeX.value * density }) {
+    // Keep essential controls inside the television's safe area (some sets crop the picture edges).
+    Box(Modifier.fillMaxSize().background(c.bg).then(if (app.ocmobile.BuildConfig.TV_MODE) Modifier.padding(horizontal = 32.dp, vertical = 18.dp) else Modifier).then(Modifier.trackTouches()).graphicsLayer { translationX = shakeX.value * density }) {
         if (rt is RuntimeState.NotInstalled || rt is RuntimeState.Installing || rt is RuntimeState.InstallFailed) SetupScreen(rt)
         else { Shell(rt); app.ocmobile.ui.components.UpdateHost(); app.ocmobile.ui.mega.MegaConsentHost(remember { app.ocmobile.ui.NavMemory.nav }) }
         // the welcome tour sits on top of the app and takes all touches: nothing underneath can be pressed

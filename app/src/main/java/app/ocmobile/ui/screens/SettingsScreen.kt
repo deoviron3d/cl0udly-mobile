@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.imePadding
 import app.ocmobile.ui.components.tap
+import app.ocmobile.ui.components.tvFocusIndicator
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -524,7 +525,7 @@ private fun CloudPaletteCards() {
                 Column(
                     Modifier.weight(1f).clip(Oc.round(18.dp))
                         .background(c.surface).border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, Oc.round(18.dp))
-                        .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { prefs.cloudPalette = palette.id })
+                        .tvFocusIndicator().selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { prefs.cloudPalette = palette.id })
                         .padding(8.dp),
                 ) {
                     Column(
