@@ -82,6 +82,25 @@ object Looks {
     val classic: Boolean get() = app.ocmobile.Graph.prefs.cloudStyle == "classic"
 }
 
+/** Optional palettes for the paper interface. The classic cloud sky remains unchanged. */
+data class CloudPalette(val id: String, val title: String, val dark: OcColors, val light: OcColors)
+
+object CloudPalettes {
+    val paper = CloudPalette("paper", "Paper", Looks.cloud.dark, Looks.cloud.light)
+    val mist = CloudPalette(
+        "mist", "Mist",
+        pal(true, 0xFF101A19, 0xFF1A2624, 0xFF263632, 0xFFE7F2EF, 0xFF9BB8AF, 0xFF344840, 0xFF9DD2C0, 0xFF9DD2C0, 0xFF263632, 0xFF1A2624, 0xFF344840),
+        pal(false, 0xFFEDF2F1, 0xFFFAFCFB, 0xFFDDE9E7, 0xFF172421, 0xFF4A605B, 0xFFC3D2CF, 0xFF245C52, 0xFF245C52, 0xFFDDE9E7, 0xFFFAFCFB, 0xFFC3D2CF),
+    )
+    val dusk = CloudPalette(
+        "dusk", "Dusk",
+        pal(true, 0xFF19131C, 0xFF241D27, 0xFF322936, 0xFFF3EAF3, 0xFFBEAABD, 0xFF483849, 0xFFDABBDC, 0xFFDABBDC, 0xFF322936, 0xFF241D27, 0xFF483849),
+        pal(false, 0xFFF3EFF3, 0xFFFCFAFC, 0xFFE8DFE8, 0xFF261D28, 0xFF635465, 0xFFD7C9D7, 0xFF63396B, 0xFF63396B, 0xFFE8DFE8, 0xFFFCFAFC, 0xFFD7C9D7),
+    )
+    val all = listOf(paper, mist, dusk)
+    fun of(id: String): CloudPalette = all.firstOrNull { it.id == id } ?: paper
+}
+
 /** The strip above the sheet in Alternative Claude: darker than the page in dark mode, a shade under it in light. */
 val OcColors.claudeTop: Color get() = if (isDark) Color(0xFF0B0B0B) else Color(0xFFF0EEE6)
 

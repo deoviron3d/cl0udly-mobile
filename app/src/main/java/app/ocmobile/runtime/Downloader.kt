@@ -20,33 +20,40 @@ object Downloader {
             onProgress(dest.length(), dest.length()); return
         }
         val part = File(dest.path + ".part")
-        client.newCall(Request.Builder().url(url).header("User-Agent", "opencode-mobile").build()).execute().use { r ->
-            if (!r.isSuccessful) error("Download $url: HTTP ${r.code}")
-            val body = r.body
-            val total = body.contentLength()
-            val md = MessageDigest.getInstance("SHA-256")
-            var done = 0L
-            var last = 0L
-            part.outputStream().buffered(1 shl 16).use { out ->
-                val buf = ByteArray(1 shl 16)
-                val src = body.byteStream()
-                while (true) {
-                    val n = src.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
-                    md.update(buf, 0, n)
-                    done += n
-                    if (done - last > 128 * 1024) { last = done; onProgress(done, total) }
+        try {
+            client.newCall(Request.Builder().url(url).header("User-Agent", "opencode-mobile").build()).execute().use { r ->
+                if (!r.isSuccessful) error("Download $url: HTTP ${r.code}")
+                val body = r.body
+                val total = body.contentLength()
+                val md = MessageDigest.getInstance("SHA-256")
+                var done = 0L
+                var last = 0L
+                part.outputStream().buffered(1 shl 16).use { out ->
+                    val buf = ByteArray(1 shl 16)
+                    val src = body.byteStream()
+                    while (true) {
+                        val n = src.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        md.update(buf, 0, n)
+                        done += n
+                        if (done - last > 128 * 1024) { last = done; onProgress(done, total) }
+                    }
                 }
+                if (total >= 0 && done != total) error("Incomplete download for ${dest.name}: $done of $total bytes") // i18n-ignore
+                val got = md.digest().joinToString("") { "%02x".format(it) }
+                if (sha256 != null && got != sha256) {
+                    part.delete()
+                    error("Checksum mismatch for ${dest.name}: $got")
+                }
+                // Both files are in the same directory. On Android rename replaces atomically;
+                // never delete the old destination first, so a failed update keeps working.
+                if (!part.renameTo(dest)) error("Could not replace ${dest.name}") // i18n-ignore
+                onProgress(done, total.takeIf { it > 0 } ?: done)
             }
-            val got = md.digest().joinToString("") { "%02x".format(it) }
-            if (sha256 != null && got != sha256) {
-                part.delete()
-                error("Checksum mismatch for ${dest.name}: $got")
-            }
-            dest.delete()
-            if (!part.renameTo(dest)) error("Could not rename ${part.name}")
-            onProgress(done, total.takeIf { it > 0 } ?: done)
+        } catch (e: Exception) {
+            part.delete()
+            throw e
         }
     }
 

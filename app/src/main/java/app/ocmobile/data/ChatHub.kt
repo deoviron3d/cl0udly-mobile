@@ -434,6 +434,29 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             api.setSessionPermission(sessionId, dir, JsonArray(rules))
             ruled[sessionId] = ruleKey
         }
+        // Only explicit, known commands without attachments use the native endpoint. Skills,
+        // ordinary text and messages with attachments retain their existing prompt behavior.
+        val native = if (!internal && !isIncognito(sessionId) && mega == null && atts.isEmpty() && keepParts.isEmpty())
+            nativeCommand(text, Graph.catalog.commands.value) else null
+        if (native != null) {
+            val provider = prefs.providerId; val model = prefs.modelId
+            val agent = prefs.agent; val variant = prefs.variant
+            val replies = chat(sessionId).messages.count { !it.info.isUser }
+            val watch = Graph.scope.launch { watchStart(sessionId, dir, replies, typed, atts) }
+            // The command endpoint stays open until the agent finishes, so don't block the composer.
+            Graph.scope.launch {
+                try {
+                    api.command(sessionId, dir, native.first, native.second, provider, model, agent, variant)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    watch.cancel()
+                    localId?.let { chat(sessionId).dropLocal(it) }
+                    toasts.tryEmit(e.message ?: "Command failed")
+                }
+            }
+            return
+        }
         val text = expandSlash(mega?.text ?: text)
         // fresh memory goes into the instructions before the request (the agent may have changed it in the last reply)
         if (prefs.memoryEnabled && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.sync() }

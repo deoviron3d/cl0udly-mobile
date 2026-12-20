@@ -27,6 +27,8 @@ object TarExtractor {
 
         GZIPInputStream(counting, 1 shl 16).use { gz ->
             val hdr = ByteArray(512)
+            // Reuse the copy buffer across thousands of rootfs files.
+            val copyBuffer = ByteArray(1 shl 16)
             var longName: String? = null
             var longLink: String? = null
             var paxPath: String? = null
@@ -68,13 +70,18 @@ object TarExtractor {
                 }
                 val target = File(dest, rel)
                 val parent = target.parentFile
-                parent?.mkdirs()
-                if (parent != null && !parent.canonicalFile.path.startsWith(destCanon.path)) {
+                // Check before mkdirs: an earlier archive symlink may redirect the parent.
+                if (parent != null && !isWithin(destCanon, parent.canonicalFile)) {
                     skip(gz, size + pad(size)); skipped++; continue
                 }
 
+                parent?.mkdirs()
+
                 when (type) {
                     '5' -> {
+                        if (!isWithin(destCanon, target.canonicalFile)) {
+                            skip(gz, size + pad(size)); skipped++; continue
+                        }
                         target.mkdirs()
                         dirModes += target to mode
                     }
@@ -85,20 +92,22 @@ object TarExtractor {
                     }
                     '1' -> {
                         val src = File(dest, link.trimStart('/').removePrefix("./"))
+                        if (!isWithin(destCanon, src.canonicalFile) || !src.isFile) {
+                            skip(gz, size + pad(size)); skipped++; continue
+                        }
                         target.delete()
-                        if (src.exists()) src.copyTo(target, overwrite = true)
-                        Os.chmod(target.path, (mode and 0xFFF and 0x1FF) or 0x180)
+                        src.copyTo(target, overwrite = true)
+                        Os.chmod(target.path, (mode and 0x1FF) or 0x180)
                         files++
                     }
                     '0', '\u0000', '7' -> {
                         target.delete()
                         target.outputStream().buffered(1 shl 16).use { out ->
                             var left = size
-                            val buf = ByteArray(1 shl 16)
                             while (left > 0) {
-                                val n = gz.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
+                                val n = gz.read(copyBuffer, 0, minOf(copyBuffer.size.toLong(), left).toInt())
                                 if (n < 0) error("tar: unexpected end of archive in $rel")
-                                out.write(buf, 0, n)
+                                out.write(copyBuffer, 0, n)
                                 left -= n
                             }
                         }
@@ -120,6 +129,9 @@ object TarExtractor {
         onProgress(total, total)
         return Result(files, skipped)
     }
+
+    private fun isWithin(root: File, file: File): Boolean =
+        file.path == root.path || file.path.startsWith(root.path + File.separator)
 
     private fun pad(size: Long) = (512 - size % 512) % 512
 

@@ -222,7 +222,9 @@ fun OcTheme(content: @Composable () -> Unit) {
     val mode = Graph.prefs.colorMode
     val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     val look = Looks.of(Graph.prefs.edition)
-    val colors = (if (dark) look.dark else look.light).tuned(Graph.prefs.amoled, Graph.prefs.accentColor)
+    val palette = if (Graph.prefs.edition == "cloud" && !Looks.classic) CloudPalettes.of(Graph.prefs.cloudPalette) else null
+    val colors = (if (dark) palette?.dark ?: look.dark else palette?.light ?: look.light)
+        .tuned(Graph.prefs.amoled, Graph.prefs.accentColor)
     // Claude's fonts are noticeably smaller than my originals: a base factor of 0.88 taken from phone screenshots.
     val scale = when (Graph.prefs.textSize) { "smaller" -> 0.72f; "small" -> 0.8f; "large" -> 1f; "larger" -> 1.12f; "largest" -> 1.25f; else -> 0.88f }
     val ui = (Graph.prefs.uiScale.toFloatOrNull() ?: 100f) / 100f

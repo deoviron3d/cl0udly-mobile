@@ -127,6 +127,8 @@ class Prefs(ctx: Context) {
     private var editionStored by str("edition", "cloud")
     /** cl0udly's design: "new" (paper and ink, flat) or "classic" (night sky and pixel clouds). */
     var cloudStyle by str("cloud_style", "new")
+    /** Color palette for the paper interface; classic keeps its own sky colors. */
+    var cloudPalette by str("cloud_palette", "paper")
     var colorMode by str("color_mode", "system")      // system | light | dark
     /** Dark theme on pure black, for OLED screens. */
     var amoled by bool("amoled", false)

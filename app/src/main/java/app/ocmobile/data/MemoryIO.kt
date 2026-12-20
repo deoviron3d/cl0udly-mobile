@@ -5,7 +5,6 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
@@ -79,16 +78,7 @@ object MemoryIO {
         } + "\n")
     }
 
-    fun unzip(input: InputStream, to: File) {
-        ZipInputStream(input).use { z ->
-            var e = z.nextEntry
-            while (e != null) {
-                val f = File(to, e.name)
-                if (!e.isDirectory && f.canonicalPath.startsWith(to.canonicalPath)) { f.parentFile?.mkdirs(); f.outputStream().use { z.copyTo(it) } }
-                e = z.nextEntry
-            }
-        }
-    }
+    fun unzip(input: InputStream, to: File) = unzipMemory(input, to)
 
     fun zip(dir: File, out: OutputStream) {
         ZipOutputStream(out).use { z ->

@@ -57,8 +57,9 @@ class ComposerShotsTest {
         Graph.runtime = RuntimeController(a, Graph.paths, Graph.prefs, Graph.api)
         Graph.events = EventHub(Graph.api, Graph.runtime)
         Graph.chats = ChatHub(Graph.api, Graph.events, Graph.prefs)
-        Graph.usage = UsageTracker(a, Graph.api, Graph.prefs, Graph.events)
+        // UsageTracker computes its initial snapshot immediately and reads the catalog.
         Graph.catalog = Catalog(Graph.api, Graph.prefs, Graph.events)
+        Graph.usage = UsageTracker(a, Graph.api, Graph.prefs, Graph.events)
     }
 
     private fun shot(name: String, text: String) {

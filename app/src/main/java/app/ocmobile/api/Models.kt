@@ -65,6 +65,7 @@ data class Session(
     val agent: String? = null,
     val model: ModelRef? = null,
     val summary: JsonObject? = null,
+    val share: JsonObject? = null,
 ) {
     val displayTitle get() =
         if (isDefaultTitle) app.ocmobile.data.I18n.t(if (directory == app.ocmobile.data.CHAT_DIR) "New chat" else "New session") else title

@@ -117,6 +117,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var viewer by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
     var menu by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
+    var shellDialog by remember { mutableStateOf(false) }
+    var shareDialog by remember { mutableStateOf(false) }
+    var shareLink by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var showDiff by remember { mutableStateOf(false) }
     var showTimeline by remember { mutableStateOf(false) }
@@ -521,6 +524,14 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                     if (Graph.devices.isRemote || chat.directory.isNullOrBlank()) null else MenuItem("Git", Ic.Branch) { showGit = true },
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
                                     MenuItem("Files", Ic.File) { showFiles = true },
+                                    if (busy) null else MenuItem("Run shell command", Ic.Terminal, group = MORE) { shellDialog = true },
+                                    MenuItem("Share conversation", Ic.Share, group = MORE) {
+                                        scope.launch {
+                                            runCatching { Graph.api.getSession(id, chat.directory) }
+                                                .onSuccess { shareLink = it.share?.str("url"); shareDialog = true }
+                                                .onFailure { hub.toasts.tryEmit(it.message ?: "Could not check sharing") }
+                                        }
+                                    },
                                     MenuItem("Fork", Ic.Branch, group = MORE) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
                                     MenuItem("Compact context", Ic.Scroll, group = MORE) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
                                     // asked for by people: save what matters now, before leaving the chat, not only when the agent decides to
@@ -681,6 +692,72 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         }
     }
 
+    if (shellDialog) {
+        var command by remember { mutableStateOf("") }
+        OcDialog("Run shell command", { shellDialog = false }, "Run", {
+            shellDialog = false
+            val input = command.trim()
+            if (input.isNotEmpty()) {
+                val directory = chat.directory
+                val provider = Graph.prefs.providerId
+                val model = Graph.prefs.modelId
+                val agent = Graph.prefs.agent
+                // The server returns when the command finishes. Keep the request alive even
+                // if the screen is closed, and let OpenCode publish progress through events.
+                Graph.scope.launch {
+                    runCatching { Graph.api.shell(id, directory, input, provider, model, agent) }
+                        .onSuccess { runCatching { chat.load() } }
+                        .onFailure { hub.toasts.tryEmit(it.message ?: "Shell command failed") }
+                }
+            }
+        }, danger = true) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Txt("Runs directly in this session's working directory, with the server's permissions. Review the command carefully; it can change files or run programs.", size = 15.sp)
+                OcTextField(command, { command = it }, placeholder = "Shell command", mono = true)
+            }
+        }
+    }
+
+    if (shareDialog) {
+        val existing = shareLink
+        OcDialog(
+            if (existing == null) "Share conversation?" else "Manage shared conversation",
+            { shareDialog = false },
+            if (existing == null) "Create link" else "Stop sharing",
+            {
+                shareDialog = false
+                scope.launch {
+                    if (existing == null) {
+                        runCatching { Graph.api.shareSession(id, chat.directory).share?.str("url") ?: error("The server did not return a sharing link") }
+                            .onSuccess { url ->
+                                val clipboard = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("OpenCode conversation", url))
+                                hub.toasts.tryEmit("Sharing link copied")
+                            }
+                            .onFailure { hub.toasts.tryEmit(it.message ?: "Could not share conversation") }
+                    } else {
+                        runCatching { Graph.api.unshareSession(id, chat.directory) }
+                            .onSuccess { hub.toasts.tryEmit("Sharing stopped") }
+                            .onFailure { hub.toasts.tryEmit(it.message ?: "Could not stop sharing") }
+                    }
+                }
+            },
+            danger = existing != null,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Txt(if (existing == null) "This publishes the conversation through the OpenCode server's sharing service. Anyone with the link may be able to read it. Only share if it contains no private information." else "Anyone with this link may be able to read the conversation. Stop sharing to revoke the link.", size = 15.sp)
+                if (existing != null) {
+                    Txt(existing, size = 13.sp, color = c.textDim)
+                    app.ocmobile.ui.components.SmallButton("Copy link", {
+                        val clipboard = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("OpenCode conversation", existing))
+                        hub.toasts.tryEmit("Sharing link copied")
+                    })
+                }
+            }
+        }
+    }
+
     if (rename) {
         var t by remember { mutableStateOf(session?.title.orEmpty()) }
         OcDialog("Rename session", { rename = false }, "Save", {
@@ -758,7 +835,7 @@ private fun DiffSheet(id: String, directory: String?, onDismiss: () -> Unit) {
             scope.launch {
                 app.ocmobile.data.Review.undo(directory, name, f.str("before"), f.str("patch"))
                     .onSuccess { kept[name] = "undone" }
-                    .onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't undo") }
+                    .onFailure { Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t(it.message ?: "Couldn't undo")) }
             }
         }, danger = true) {
             Txt("The file goes back to how it was before the agent changed it in this chat. The agent won't know unless you tell it.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)

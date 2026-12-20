@@ -3,6 +3,7 @@ package app.ocmobile
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import app.ocmobile.ui.theme.Looks
+import app.ocmobile.ui.theme.CloudPalettes
 import app.ocmobile.ui.theme.OcColors
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,4 +28,9 @@ class ContrastTest {
 
     @Test fun cloudDark() = check("cloud dark", Looks.cloud.dark)
     @Test fun cloudLight() = check("cloud light", Looks.cloud.light)
+    @Test fun mistDark() = check("mist dark", CloudPalettes.mist.dark)
+    @Test fun mistLight() = check("mist light", CloudPalettes.mist.light)
+    @Test fun duskDark() = check("dusk dark", CloudPalettes.dusk.dark)
+    @Test fun duskLight() = check("dusk light", CloudPalettes.dusk.light)
+    @Test fun unknownPaletteFallsBackToPaper() = assertTrue(CloudPalettes.of("unknown") === CloudPalettes.paper)
 }

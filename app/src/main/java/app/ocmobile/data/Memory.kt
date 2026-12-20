@@ -167,18 +167,21 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
     /** A zip or .md files from the user (a memory export from Claude, say) onto the shelves. */
     fun importUris(ctx: android.content.Context, uris: List<android.net.Uri>): Int {
         val tmp = File(ctx.cacheDir, "mem-import").apply { deleteRecursively(); mkdirs() }
-        uris.forEachIndexed { i, u ->
-            val name = runCatching {
-                ctx.contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-            }.getOrNull() ?: "note$i.md"
-            ctx.contentResolver.openInputStream(u)?.use { input ->
-                if (name.lowercase().endsWith(".zip")) MemoryIO.unzip(input, tmp) else File(tmp, name).outputStream().use { input.copyTo(it) }
+        try {
+            uris.forEachIndexed { i, u ->
+                val suppliedName = runCatching {
+                    ctx.contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                }.getOrNull() ?: "note$i.md"
+                val name = memoryImportName(suppliedName, "note$i.md")
+                ctx.contentResolver.openInputStream(u)?.use { input ->
+                    if (name.lowercase().endsWith(".zip")) MemoryIO.unzip(input, tmp)
+                    else File(tmp, name).outputStream().use { copyMemoryImport(input, it) }
+                }
             }
-        }
-        val n = MemoryIO.import(tmp, dir())
-        tmp.deleteRecursively()
-        sync()
-        return n
+            val n = MemoryIO.import(tmp, dir())
+            sync()
+            return n
+        } finally { tmp.deleteRecursively() }
     }
 
     /** All shelves as a zip in the cache, for sharing or saving. */

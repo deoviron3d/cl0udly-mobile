@@ -4,7 +4,6 @@ import app.ocmobile.Graph
 import app.ocmobile.runtime.RuntimeController
 import app.ocmobile.runtime.RuntimeState
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -13,9 +12,14 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Response
+import java.io.IOException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.serialization.json.JsonObject
 
 /** One global SSE connection to `/global/event`: events of all projects and sessions. */
@@ -33,7 +37,11 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
             combine(runtime.state, Graph.devices.activeId) { s, d -> if (d.isNotEmpty()) "remote:$d" else if (s is RuntimeState.Running) "local" else "" }
                 .distinctUntilChanged()
                 .collectLatest { target ->
-                    if (target.isNotEmpty()) connectLoop(local = target == "local") else connected.value = false
+                    try {
+                        if (target.isNotEmpty()) connectLoop(local = target == "local")
+                    } finally {
+                        connected.value = false
+                    }
                 }
         }
     }
@@ -47,9 +55,10 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         var restarted = 0L
         while (currentCoroutineContext().isActive) {
             try {
-                withContext(Dispatchers.IO) { stream { backoff = 500L; failingSince = 0L } }
+                stream { backoff = 500L; failingSince = 0L }
             } catch (e: Exception) {
-                if (e !is kotlinx.coroutines.CancellationException) runtime.logLine("event stream: ${e.javaClass.simpleName} ${e.message ?: ""}") // i18n-ignore
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                runtime.logLine("event stream: ${e.javaClass.simpleName} ${e.message ?: ""}") // i18n-ignore
             }
             connected.value = false
             val now = System.currentTimeMillis()
@@ -67,27 +76,52 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         }
     }
 
-    private suspend fun stream(onOpen: () -> Unit) {
+    private suspend fun stream(onOpen: () -> Unit): Unit = suspendCancellableCoroutine { continuation ->
         val call = api.streamHttp.newCall(api.request("/global/event").header("Accept", "text/event-stream").build()) // i18n-ignore
-        val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
-        try {
-            call.execute().use { r ->
-                if (!r.isSuccessful) { runtime.logLine("event stream: HTTP ${r.code}"); return } // i18n-ignore
-                onOpen()
-                connected.value = true
-                generation.value++
-                val src = r.body.source()
-                val data = StringBuilder()
-                while (true) {
-                    val line = src.readUtf8Line() ?: break
-                    if (line.isEmpty()) {
-                        if (data.isNotEmpty()) { dispatch(data.toString()); data.setLength(0) }
-                    } else if (line.startsWith("data:")) {
-                        data.append(line.removePrefix("data:").removePrefix(" "))
+        // A completion handler on the coroutine Job runs too late: the blocking read must be
+        // cancelled *while* the job is cancelling, or switching devices can hang forever.
+        val stateLock = Any()
+        continuation.invokeOnCancellation { synchronized(stateLock) { call.cancel() } }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (continuation.isActive) continuation.resumeWithException(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                try {
+                    response.use { r ->
+                        if (!r.isSuccessful) {
+                            runtime.logLine("event stream: HTTP ${r.code}") // i18n-ignore
+                        } else {
+                            synchronized(stateLock) {
+                                if (continuation.isActive) {
+                                    onOpen()
+                                    connected.value = true
+                                    generation.value++
+                                }
+                            }
+                            val src = r.body.source()
+                            val data = StringBuilder()
+                            while (continuation.isActive) {
+                                val line = src.readUtf8Line() ?: break
+                                if (line.isEmpty()) {
+                                    if (data.isNotEmpty()) {
+                                        data.setLength(data.length - 1) // discard the final SSE line feed
+                                        dispatch(data.toString()); data.setLength(0)
+                                    }
+                                } else if (line == "data" || line.startsWith("data:")) {
+                                    data.append(line.removePrefix("data").removePrefix(":").removePrefix(" "))
+                                    data.append('\n')
+                                }
+                            }
+                        }
                     }
+                    if (continuation.isActive) continuation.resume(Unit)
+                } catch (e: Exception) {
+                    if (continuation.isActive) continuation.resumeWithException(e)
                 }
             }
-        } finally { handle.dispose() }
+        })
     }
 
     private fun dispatch(json: String) {

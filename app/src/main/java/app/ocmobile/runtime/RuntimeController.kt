@@ -119,15 +119,22 @@ class RuntimeController(
         step("Installing OpenCode", 0f)
         val tmp = File(paths.downloads, "oc-extract")
         tmp.deleteRecursively()
-        TarExtractor.extract(tgz, tmp) { d, t -> step("Installing OpenCode", frac(d, t)) }
-        val bin = tmp.walkTopDown().firstOrNull { it.isFile && it.name == "opencode" } ?: error("No opencode binary in the archive")
-        paths.opencodeBin.parentFile?.mkdirs()
-        paths.opencodeBin.delete()
-        bin.copyTo(paths.opencodeBin, overwrite = true)
-        paths.opencodeBin.setExecutable(true, false)
-        tmp.deleteRecursively()
-        tgz.delete()
-        prefs.opencodeVersion = version
+        try {
+            TarExtractor.extract(tgz, tmp) { d, t -> step("Installing OpenCode", frac(d, t)) }
+            val bin = tmp.walkTopDown().firstOrNull { it.isFile && it.name == "opencode" } ?: error("No opencode binary in the archive")
+            val destination = paths.opencodeBin
+            destination.parentFile?.mkdirs()
+            val staged = File(destination.parentFile, destination.name + ".install")
+            try {
+                // Copy on the destination filesystem first. A full disk or failed copy must
+                // not destroy the previous OpenCode binary during a reinstall.
+                bin.copyTo(staged, overwrite = true)
+                check(staged.setExecutable(true, false)) { "Could not make OpenCode executable" }
+                check(staged.renameTo(destination)) { "Could not replace the OpenCode binary" }
+            } finally { staged.delete() }
+            tgz.delete()
+            prefs.opencodeVersion = version
+        } finally { tmp.deleteRecursively() }
     }
 
     private suspend fun smokeTest() {

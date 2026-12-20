@@ -121,7 +121,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     androidx.compose.runtime.LaunchedEffect(life) {
         life.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { app.ocmobile.data.ShareInbox.pending.collect { sh ->
             if (sh == null) return@collect
-            state.text = if (state.text.isBlank()) sh.text else state.text.trimEnd() + "\n" + sh.text
+            if (sh.text.isNotBlank()) state.text = if (state.text.isBlank()) sh.text else state.text.trimEnd() + "\n" + sh.text
+            if (sh.failed) Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Some shared files could not be imported. Each file must be 256 MB or smaller, and a share can contain up to 10 files and 512 MB."))
             sh.uris.forEach { u -> state.attachments.add(app.ocmobile.data.Attachments.describe(ctx, u)) }
             app.ocmobile.data.ShareInbox.pending.value = null
         } }
