@@ -17,9 +17,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android platform
-        run: sdkmanager 'platforms;android-37'
+      # GitHub-hosted runners already provide the Android SDK, as used by the release workflow.
+      # Gradle installs missing SDK packages when the runner's accepted licenses allow it.
       - uses: gradle/actions/setup-gradle@v4
       - name: Check translations
         run: python3 tools/i18n_check.py
