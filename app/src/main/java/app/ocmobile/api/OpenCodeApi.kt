@@ -79,6 +79,10 @@ class OpenCodeApi(private val prefs: Prefs) {
         }
     }
 
+    // Read-only 2.x groundwork. It is intentionally not selected by the UI until the remaining
+    // protocol (including prompt, events and permissions) has a tested compatibility layer.
+    internal val experimentalV2 by lazy { OpenCodeV2ReadApi { path, query -> call("GET", path, query) } }
+
     private fun errorText(body: String, code: Int): String {
         val o = runCatching { OcJson.parseToJsonElement(body) as? JsonObject }.getOrNull()
         val msg = o?.str("message") ?: (o?.obj("data"))?.str("message") ?: (o?.arr("error")?.firstOrNull() as? JsonObject)?.str("message")

@@ -22,6 +22,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Check translations
         run: python3 tools/i18n_check.py
+      - name: Test local-server compatibility probe
+        run: python3 -m unittest discover -s tools -p 'test_tv_local_probe.py'
       - name: Build and run unit tests
         shell: bash
         run: |
