@@ -31,6 +31,7 @@ jobs:
           if [ "$result" -ne 0 ]; then
             # Surface the diagnostic tail in the check API, even when Actions log downloads are unavailable.
             python3 -c 'import pathlib, os; s="\n".join(pathlib.Path(os.environ["RUNNER_TEMP"], "gradle-check.log").read_text(errors="replace").splitlines()[-80:]); print("::error title=Gradle failure::" + s[-3500:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            python3 -c 'import pathlib,xml.etree.ElementTree as E; files=pathlib.Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"); [(print("::error title=Test failure::"+(t.get("classname", "")+"."+t.get("name", "")+" "+(f.text or "")[:2400]).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))) for p in files for t in E.parse(p).iter("testcase") for f in t.findall("failure")]'
           fi
           exit "$result"
 
