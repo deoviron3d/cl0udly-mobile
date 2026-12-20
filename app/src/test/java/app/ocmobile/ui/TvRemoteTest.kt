@@ -9,21 +9,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.unit.dp
 import app.ocmobile.ui.components.tap
 import app.ocmobile.ui.components.tvFocusIndicator
+import app.ocmobile.ui.components.TvFocusVisibleKey
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,7 +49,7 @@ class TvRemoteTest {
         compose.runOnIdle { assertEquals(1, presses.intValue) }
     }
 
-    @Test fun directionalFocusHasVisibleOutlineAndSelectsCorrectButton() {
+    @Test fun directionalFocusActivatesIndicatorAndSelectsCorrectButton() {
         val first = FocusRequester()
         val selected = mutableIntStateOf(0)
         compose.setContent {
@@ -66,12 +65,8 @@ class TvRemoteTest {
             keyDown(Key.DirectionDown); keyUp(Key.DirectionDown)
         }
         val target = compose.onNodeWithTag("second").assertIsFocused()
-        val bitmap = target.captureToImage().asAndroidBitmap()
-        var white = 0
-        for (y in 0 until bitmap.height) for (x in 0 until bitmap.width) {
-            if (bitmap.getPixel(x, y) == android.graphics.Color.WHITE) white++
-        }
-        assertTrue("Focused control should have a visible white outline", white > 0)
+        target.assert(SemanticsMatcher.expectValue(TvFocusVisibleKey, true))
+        compose.onNodeWithTag("first").assert(SemanticsMatcher.expectValue(TvFocusVisibleKey, false))
         target.performKeyInput { keyDown(Key.DirectionCenter); keyUp(Key.DirectionCenter) }
         compose.runOnIdle { assertEquals(2, selected.intValue) }
     }

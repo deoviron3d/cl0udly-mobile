@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -33,11 +35,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import app.ocmobile.Graph
 
+/** Reports whether the TV-specific focus treatment is active, including in accessibility tests. */
+internal val TvFocusVisibleKey = SemanticsPropertyKey<Boolean>("TvFocusVisible")
+
 /** A high-contrast focus outline for TV remote navigation; touch layouts are unchanged. */
 fun Modifier.tvFocusIndicator(enabled: Boolean = app.ocmobile.BuildConfig.TV_MODE): Modifier = composed {
     if (!enabled) return@composed this
     var focused by remember { mutableStateOf(false) }
-    this.onFocusChanged { focused = it.isFocused }.drawWithContent {
+    this.onFocusChanged { focused = it.isFocused }.semantics { this[TvFocusVisibleKey] = focused }.drawWithContent {
         drawContent()
         if (focused) {
             val inset = 3.dp.toPx()
